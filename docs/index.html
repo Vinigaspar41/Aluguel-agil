@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aluguel Ágil</title>
+<meta name="description" content="Encontre apartamento para alugar no Rio deslizando: imóveis do ZAP Imóveis, Viva Real, QuintoAndar e OLX num lugar só. Dê match, organize as visitas e feche no portal do anúncio.">
+<meta name="theme-color" content="#ffc83d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffc83d'/%3E%3Cpath d='M16 34 32 20l16 14v14H16z' fill='%231d1a14'/%3E%3Crect x='28' y='38' width='8' height='10' fill='%23ffc83d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* VOICE: leve, caloroso, poucas palavras. IDEA: a luz amarela de uma janela acesa à noite — "tem casa aqui".
+   PICTURE: a pilha de cartas com a foto do imóvel. COLOUR: branco quente + amarelo de lâmpada, tinta café.
+   TYPE: Outfit. LAYOUT: menu lateral fino, cartas no centro; no celular, barra de abas embaixo. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fffdf6,#16130e);--card:light-dark(#ffffff,#221e17);--ink:light-dark(#1d1a14,#f7f0e1);
+ --mut:light-dark(#8a7f69,#b4a88f);--line:light-dark(#f1e8d4,#352f24);--sol:#ffc83d;--sol2:light-dark(#f0a800,#ffd45e);
+ --glow:light-dark(#fff4c9,#3b311d);--sombra:0 18px 50px light-dark(rgba(120,90,20,.16),rgba(0,0,0,.5))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sol2);outline-offset:2px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-cartas" viewBox="0 0 24 24"><rect x="6" y="3" width="13" height="17" rx="3"/><path d="M4 7v11a3 3 0 0 0 3 3h9"/></symbol>
+ <symbol id="i-cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+ <symbol id="i-volta" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5 4 9l4 4"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="i-ajuste" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+ <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></symbol>
+ <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100dvh}
+.lado{position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;padding:4px 10px 18px;text-decoration:none}
+.lamp{width:34px;height:34px;border-radius:50%;background:var(--sol);display:grid;place-items:center;color:#1d1a14;box-shadow:0 0 0 6px var(--glow)}
+.lamp svg{width:19px;height:19px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;text-decoration:none;color:var(--mut);font-weight:500;min-height:46px}
+.nav:hover{color:var(--ink)}
+.nav[aria-current=page]{background:var(--glow);color:var(--ink)}
+.nav .n{margin-left:auto;font-size:13px;font-weight:600;background:var(--sol);color:#1d1a14;border-radius:99px;padding:0 8px;min-width:22px;text-align:center}
+.nav .n:empty{display:none}
+.lado .pe{margin-top:auto;font-size:12.5px;color:var(--mut);padding:0 10px;display:grid;gap:10px}
+.estado{display:flex;align-items:center;gap:8px}
+.estado i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.estado.ok i{background:#3fb56b}.estado.liga i{background:var(--sol2);animation:pis 1s infinite alternate}
+@keyframes pis{to{opacity:.3}}
+main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr}
+ .lado{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:20;gap:0}
+ .lado .marca,.lado .pe,.nav .t{display:none}
+ .nav{flex-direction:column;gap:2px;padding:8px 10px;font-size:11px;position:relative}
+ .nav .t2{display:block}
+ .nav .n{position:absolute;top:2px;right:2px;margin:0;font-size:11px;min-width:18px;padding:0 5px}
+ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
+ .topo-m{display:flex!important}
+}
+.nav .t2{display:none}
+.ver .sm{display:none}@media(max-width:820px){.ver .sm{display:inline}}
+.topo-m{display:none;align-items:center;justify-content:space-between;margin-bottom:10px}
+.topo-m .marca{padding:0;font-size:19px}
+</style>
+<div class="app">
+ <nav class="lado" aria-label="Menu">
+  <a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a>
+  <a class="nav" href="#descobrir"><svg class="i"><use href="#i-cartas"/></svg><span class="t">Descobrir</span><span class="t2">Descobrir</span><span class="n" id="n-fila"></span></a>
+  <a class="nav" href="#matches"><svg class="i"><use href="#i-cor"/></svg><span class="t">Matches</span><span class="t2">Matches</span><span class="n" id="n-match"></span></a>
+  <a class="nav" href="#visitas"><svg class="i"><use href="#i-cal"/></svg><span class="t">Visitas</span><span class="t2">Visitas</span><span class="n" id="n-vis"></span></a>
+  <a class="nav" href="#recuperar"><svg class="i"><use href="#i-volta"/></svg><span class="t">Recuperar</span><span class="t2">Recuperar</span></a>
+  <a class="nav" href="#conta" id="nav-conta"><svg class="i"><use href="#i-user"/></svg><span class="t" id="conta-t">Entrar</span><span class="t2">Conta</span></a>
+  <div class="pe">
+   <div class="estado" id="estado"><i></i><span>Ligando o buscador…</span></div>
+   <div>Imóveis do ZAP Imóveis, Viva Real, QuintoAndar e OLX. O contato e o aluguel são feitos no portal de cada anúncio.</div>
+  </div>
+ </nav>
+ <main>
+  <div class="topo-m"><a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a><div class="estado" id="estado-m"><i></i></div></div>
+  <section id="tela" aria-live="polite"></section>
+ </main>
+</div>
+
+<style>
+.crit{max-width:620px;margin:3vh auto 0;display:grid;gap:26px}
+.crit h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.crit h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--sol) 58%);padding:0 4px}
+.bloco{display:grid;gap:10px}
+.bloco>label,.rot{font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rot b{font-size:22px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--sol2)}
+.chip.on{background:var(--sol);border-color:var(--sol);color:#1d1a14}
+.chip .x{width:16px;height:16px}
+.busca-local{position:relative}
+.busca-local input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px 0 44px;font-size:16px}
+.busca-local svg{position:absolute;left:14px;top:14px;color:var(--mut)}
+.sug{position:absolute;left:0;right:0;top:54px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sombra);max-height:300px;overflow:auto;z-index:10;padding:6px}
+.sug button{display:flex;width:100%;justify-content:space-between;gap:10px;padding:10px 12px;border:0;background:transparent;border-radius:10px;cursor:pointer;text-align:left}
+.sug button:hover,.sug button.ativo{background:var(--glow)}
+.sug small{color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mut);font-size:15px}
+.sw{position:relative;width:46px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s}
+.sw span::after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--sol2)}.sw input:checked+span::after{left:21px}
+.btn{min-height:48px;padding:0 22px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--sol2)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);min-height:56px;font-size:17px}
+.btn.sol{background:var(--sol);border-color:var(--sol);color:#1d1a14}
+.btn.min{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+.recentes{display:flex;flex-wrap:wrap;gap:6px}
+.recentes button{border:0;background:var(--glow);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+</style>
+
+<style>
+.desc{display:grid;justify-items:center;gap:14px;max-width:460px;margin:0 auto}
+.barra-d{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.resumo{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pilha{position:relative;width:100%;height:min(66dvh,620px)}
+@media(max-width:820px){.pilha{height:calc(100dvh - 250px - env(safe-area-inset-bottom));min-height:380px}}
+.carta{position:absolute;inset:0;background:var(--card);border-radius:24px;box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column;touch-action:none;user-select:none;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.carta.atras{transform:scale(.95) translateY(14px);opacity:.7}
+.carta.arrasta{transition:none}
+.foto{position:relative;flex:1 1 auto;background:var(--glow);overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.vazia{position:absolute;inset:0;display:grid;place-items:center;color:var(--sol2);background:radial-gradient(circle at 50% 40%,var(--glow),var(--card))}
+.vazia svg{width:44%;height:44%;max-width:64px;max-height:64px;stroke-width:1.4}
+.dots{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px}
+.dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.45)}
+.dots i.on{background:#fff}
+.portal{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);color:#1d1a14;border-radius:99px;padding:5px 12px 5px 8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.portal i{width:10px;height:10px;border-radius:50%}
+.selo{position:absolute;top:34px;padding:6px 14px;border:3px solid;border-radius:10px;font-weight:800;font-size:26px;letter-spacing:.04em;opacity:0;transform:rotate(-12deg)}
+.selo.sim{left:20px;color:var(--sol);border-color:var(--sol)}
+.selo.nao{right:20px;color:#fff;border-color:#fff;transform:rotate(12deg);text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.info{padding:14px 18px 16px;display:grid;gap:4px;flex:none}
+.preco{font-size:30px;font-weight:800;line-height:1.05;white-space:nowrap}
+.preco small{font-size:15px;font-weight:500;color:var(--mut)}
+.comp{font-size:14px;color:var(--mut)}
+.onde{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.specs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.specs span{font-size:13px;background:var(--glow);border-radius:8px;padding:2px 9px;font-weight:500}
+.acoes{display:flex;align-items:center;justify-content:center;gap:16px}
+.circ{width:64px;height:64px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sombra);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.circ:active{transform:scale(.92)}
+.circ svg{width:28px;height:28px;stroke-width:2.6}
+.circ.sim{background:var(--sol);color:#1d1a14}
+.circ.sim svg{fill:#1d1a14;stroke:#1d1a14}
+.circ.pq{width:46px;height:46px}.circ.pq svg{width:20px;height:20px}
+.ver{min-height:46px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:99px;padding:0 16px;border:1.5px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+@media(max-width:820px){.acoes{gap:10px}.circ{width:56px;height:56px}.circ.pq{width:42px;height:42px}.ver{padding:0 12px}.ver .lg{display:none}}
+.esperando{position:absolute;inset:0;border-radius:24px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut)}
+.esperando h2{color:var(--ink);margin:14px 0 6px;font-size:22px}
+.luz{width:70px;height:70px;border-radius:50%;background:var(--sol);margin:0 auto;box-shadow:0 0 0 12px var(--glow),0 0 60px var(--sol);animation:luz 1.6s ease-in-out infinite alternate;display:grid;place-items:center;color:#1d1a14}
+@keyframes luz{from{box-shadow:0 0 0 6px var(--glow),0 0 20px var(--sol)}}
+.prog{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.prog span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.prog span.ok{border-color:var(--sol2)}
+</style>
+
+<style>
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 18px;flex-wrap:wrap}
+.cab h1{margin:0;font-size:30px;line-height:1.1}
+.cab p{margin:4px 0 0;color:var(--mut)}
+.seg{display:inline-flex;background:var(--glow);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.mini{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column}
+.mini:hover{box-shadow:var(--sombra)}
+.mini .foto{aspect-ratio:4/3;flex:none}
+.mini .info{padding:10px 14px 14px}
+.mini .preco{font-size:21px}
+.nota{position:absolute;top:10px;right:10px;background:var(--sol);color:#1d1a14;border-radius:10px;padding:2px 9px;font-weight:800}
+.tagv{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);background:var(--glow);border-radius:8px;padding:2px 8px;margin-top:4px;width:max-content}
+.tagv svg{width:14px;height:14px}
+.vazio{border:2px dashed var(--line);border-radius:20px;padding:44px 20px;text-align:center;color:var(--mut);display:grid;gap:12px;justify-items:center}
+.lista{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;text-align:left;width:100%}
+.item .th{width:76px;height:60px;border-radius:10px;overflow:hidden;position:relative;background:var(--glow)}
+.item .th img{width:100%;height:100%;object-fit:cover}
+.item b{display:block}
+.item small{color:var(--mut)}
+.dia{font-weight:600;color:var(--mut);margin:16px 0 4px;font-size:14px}
+</style>
+
+<style>
+dialog{border:0;padding:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(560px,96vw);max-height:92dvh;box-shadow:var(--sombra)}
+dialog::backdrop{background:rgba(25,20,10,.45)}
+.det .fotos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4/3;background:var(--glow)}
+.det .fotos>*{flex:0 0 100%;scroll-snap-align:start;position:relative}
+.det .fotos img{width:100%;height:100%;object-fit:cover}
+.det .corpo{padding:18px 20px 22px;display:grid;gap:16px}
+.det .fechar{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1d1a14;display:grid;place-items:center;cursor:pointer;z-index:2}
+.tab-precos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tab-precos div{background:var(--glow);border-radius:12px;padding:8px 10px}
+.tab-precos small{display:block;color:var(--mut);font-size:12px}
+.tab-precos b{white-space:nowrap}
+.notas{display:grid;gap:8px}
+.notas label{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14px}
+.notas output{font-weight:800;text-align:right}
+.campo{display:grid;gap:6px;font-weight:600;font-size:14px}
+.campo input{min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-weight:400;font-size:16px}
+.fila-btn{display:flex;gap:8px;flex-wrap:wrap}
+.conta{padding:24px;display:grid;gap:14px}
+.conta h2{margin:0;font-size:24px}
+.erro{color:#c0392b;font-size:14px;min-height:1em}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);visibility:hidden;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:40;transition:transform .25s;max-width:92vw;font-size:15px}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+@media(max-width:820px){#toast{bottom:calc(90px + env(safe-area-inset-bottom))}}
+#toast button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600}
+.match{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+.match span{font-size:clamp(44px,9vw,84px);font-weight:800;color:var(--sol);text-shadow:0 4px 30px rgba(255,200,61,.6);animation:pop .9s ease forwards}
+@keyframes pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.08);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
+</style>
+
+<dialog id="d-det" class="det"></dialog>
+<dialog id="d-conta"></dialog>
+<div id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>Desfazer</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ================= base ================= */
+const CFG=window.AA_CONFIG||{};
+const API=(CFG.API||'').replace(/\/$/,'');
+const KEY='aluguel-agil-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const brl=v=>v==null||isNaN(v)?'—':'R$ '+Math.round(v).toLocaleString('pt-BR');
+const okLink=l=>/^https?:\/\//i.test(String(l||''));
+const agora=()=>new Date().toISOString();
+const PORTAIS={zap:['ZAP Imóveis','#ff7a1a'],vivareal:['Viva Real','#2f6fe4'],quintoandar:['QuintoAndar','#3c4cff'],olx:['OLX','#7b2ff7']};
+const NOTAS=['Apartamento','Localização','Vista','Custo-benefício'];
+const ZONAS={'zona-sul':'Zona Sul','centro':'Centro','zona-norte':'Zona Norte','zona-oeste':'Zona Oeste'};
+const BAIRROS={'zona-sul':['Flamengo','Laranjeiras','Catete','Glória','Botafogo','Cosme Velho','Humaitá','Urca','Leme','Copacabana','Ipanema','Leblon','Lagoa','Jardim Botânico','Gávea','São Conrado'],
+ 'centro':['Centro','Lapa','Santa Teresa','Rio Comprido','Estácio','Cidade Nova','Gamboa','Saúde','Santo Cristo','Catumbi'],
+ 'zona-norte':['Tijuca','Grajaú','Vila Isabel','Maracanã','Andaraí','Praça da Bandeira','São Cristóvão','Méier','Engenho Novo','Cachambi','Todos os Santos','Penha','Vila da Penha','Madureira','Jardim Guanabara'],
+ 'zona-oeste':['Barra da Tijuca','Recreio dos Bandeirantes','Jacarepaguá','Freguesia (Jacarepaguá)','Taquara','Pechincha','Itanhangá','Campo Grande']};
+const LOCAIS=[{id:'rio',tipo:'cidade',nome:'Rio de Janeiro',sub:'cidade toda'},
+ ...Object.entries(ZONAS).map(([id,nome])=>({id,tipo:'zona',nome,sub:'região'})),
+ ...Object.entries(BAIRROS).flatMap(([z,l])=>l.map(n=>({id:slug(n),tipo:'bairro',nome:n,sub:ZONAS[z]})))];
+const LOC=Object.fromEntries(LOCAIS.map(l=>[l.id,l]));
+const RAPIDOS=['rio','zona-sul','centro','zona-norte','zona-oeste','tijuca','barra-da-tijuca'];
+
+function novo(){return{v:1,criterios:null,imoveis:{},vistos:{},historico:[],ultimaBusca:0,ord:0}}
+let S=novo();
+try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(novo(),JSON.parse(t))}catch(e){}
+let user=null,sb=null,tSync=0;
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(user&&sb){clearTimeout(tSync);tSync=setTimeout(sincronizar,1200)}}
+function enxuto(){const im={};for(const[k,v]of Object.entries(S.imoveis))if(v.status!=='fila')im[k]=v;
+ return{v:1,criterios:S.criterios,imoveis:im,historico:S.historico.slice(0,10)}}
+async function sincronizar(){if(!user||!sb)return;try{await sb.from('perfis').upsert({user_id:user.id,estado:enxuto(),atualizado_em:agora()})}catch(e){}}
+
+/* ================= regras ================= */
+const total=a=>a.total!=null?a.total:(a.aluguel==null?null:a.aluguel+(a.condominio||0)+(a.iptu||0));
+const geral=a=>{const v=NOTAS.map(n=>(a.notas||{})[n]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length*10)/10:null};
+function cabe(a){const c=S.criterios;if(!c)return true;const custo=c.so_aluguel?a.aluguel:total(a);
+ return(custo==null||custo<=c.max_preco)&&(!a.area||a.area>=c.area_min)&&(!c.quartos_min||(a.quartos||0)>=c.quartos_min)}
+const fila=()=>Object.values(S.imoveis).filter(a=>a.status==='fila'&&!a.velho&&cabe(a)).sort((a,b)=>a.ord-b.ord);
+const matches=()=>Object.values(S.imoveis).filter(a=>a.status==='match');
+function decidido(a){const links=new Set([a.link,...(a.tambem_em||[]).map(x=>x.link)]);const ch=(a.chave_imovel||[]).join('|');
+ return Object.values(S.imoveis).find(b=>b.status!=='fila'&&(b.id===a.id||links.has(b.link)||(b.tambem_em||[]).some(x=>links.has(x.link))||(ch&&ch!=='|0|0'&&(b.chave_imovel||[]).join('|')===ch)))}
+function resumoCrit(c){if(!c)return'';const l=c.locais.map(i=>LOC[i]?.nome||i);
+ return(l.length>2?l.slice(0,2).join(', ')+' +'+(l.length-2):l.join(' e '))+' · até '+brl(c.max_preco)+(c.area_min>20?' · '+c.area_min+'m²+':'')+(c.quartos_min?' · '+c.quartos_min+'+ qto':'')}
+
+/* ================= servidor ================= */
+let online=null,job=null,tPoll=0;
+function marcaEstado(){for(const el of[$('#estado'),$('#estado-m')]){el.className='estado '+(online?'ok':online===false?'':'liga');
+ const s=el.querySelector('span');if(s)s.textContent=online?'Buscador ligado':online===false?'Buscador fora do ar':'Ligando o buscador…'}}
+async function acordar(){const t0=Date.now();
+ while(Date.now()-t0<95000){try{const r=await fetch(API+'/api/status',{cache:'no-store'});if(r.ok){online=true;marcaEstado();return true}}catch(e){}
+  await new Promise(r=>setTimeout(r,4000))}
+ online=false;marcaEstado();return false}
+async function buscar(){if(!S.criterios)return;
+ Object.values(S.imoveis).forEach(a=>{if(a.status==='fila')a.velho=true});
+ job={status:'ligando',resumo:{},feitos:0,total:1,novos:0};render();
+ if(!online&&!(await acordar())){job={status:'erro'};Object.values(S.imoveis).forEach(x=>delete x.velho);render();return}
+ try{const r=await fetch(API+'/api/buscar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...S.criterios})});
+  const d=await r.json();if(!r.ok)throw new Error(d.erro||r.status);job={id:d.id,status:'rodando',resumo:{},feitos:0,total:1,novos:0};poll()}
+ catch(e){job={status:'erro',msg:e.message};Object.values(S.imoveis).forEach(x=>delete x.velho);render()}}
+async function poll(){clearTimeout(tPoll);if(!job||!job.id)return;
+ try{const r=await fetch(API+'/api/busca/'+job.id,{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.erro);
+  let novos=0;for(const a of d.anuncios||[])if(receber(a))novos++;
+  Object.assign(job,{status:d.status,resumo:d.resumo,feitos:d.feitos,total:d.total,erros:d.erros});job.novos+=novos;
+  if(d.status==='pronto'){S.ultimaBusca=Date.now();S.historico=[{c:S.criterios,em:agora(),n:(d.anuncios||[]).length},...S.historico.filter(h=>JSON.stringify(h.c)!==JSON.stringify(S.criterios))].slice(0,8)}
+  salvar();if(aba()!=='descobrir'||!document.querySelector('.carta.topo')||(d.status==='pronto'&&!fila().length))render(true);else{contadores();if(!document.querySelector('.carta.atras')&&fila()[1])render(true)}
+  if(d.status!=='pronto')tPoll=setTimeout(poll,1600);else job.fim=true}
+ catch(e){job={status:'erro',msg:e.message};Object.values(S.imoveis).forEach(x=>delete x.velho);render()}}
+function receber(a){const ex=S.imoveis[a.id];
+ if(ex){if(ex.status==='fila'){Object.assign(ex,a,{status:'fila',ord:ex.ord});delete ex.velho}return false}
+ if(decidido(a))return false;S.imoveis[a.id]={...a,status:'fila',ord:++S.ord,visto:agora()};return true}
+
+/* ================= telas ================= */
+const aba=()=>{const h=location.hash.slice(1);return['descobrir','matches','visitas','recuperar','criterios','conta'].includes(h)?h:'descobrir'};
+function contadores(){$('#n-fila').textContent=fila().length||'';$('#n-match').textContent=matches().length||'';
+ $('#n-vis').textContent=matches().filter(a=>a.visita&&new Date(a.visita)>=new Date(new Date().toDateString())).length||'';
+ document.querySelectorAll('.lado .nav').forEach(n=>n.toggleAttribute('aria-current',n.getAttribute('href')==='#'+aba()));
+ document.querySelectorAll('.lado .nav[aria-current]').forEach(n=>n.setAttribute('aria-current','page'))}
+function fotoHTML(a,i=0,classe=''){const f=(a.fotos||[])[i];
+ return f?'<img src="'+esc(f)+'" alt="" loading="lazy" referrerpolicy="no-referrer" class="'+classe+'" onerror="this.outerHTML=\'<div class=vazia><svg class=i><use href=#i-casa /></svg></div>\'">'
+  :'<div class="vazia"><svg class="i"><use href="#i-casa"/></svg></div>'}
+const portal=a=>PORTAIS[a.fonte]||[a.portal||'Portal','#999'];
+const outros=a=>{const v=new Set([a.fonte]);return(a.tambem_em||[]).filter(x=>okLink(x.link)&&!v.has(x.fonte)&&v.add(x.fonte))};
+function specs(a){return[a.area?a.area+' m²':'',a.quartos!=null?a.quartos+(a.quartos===1?' quarto':' quartos'):'',a.banheiros?a.banheiros+(a.banheiros===1?' banheiro':' banheiros'):'',a.vagas?a.vagas+(a.vagas===1?' vaga':' vagas'):''].filter(Boolean).map(s=>'<span>'+s+'</span>').join('')}
+function comp(a){if(a.fonte==='quintoandar'&&a.total_inclui_taxas)return'Aluguel '+brl(a.aluguel)+' · Cond.+IPTU '+brl(a.condominio)+' · + seguro e taxa';
+ return['Aluguel '+brl(a.aluguel),a.condominio!=null?'Cond. '+brl(a.condominio):'Cond. não informado',a.iptu?'IPTU '+brl(a.iptu):''].filter(Boolean).join(' · ')}
+
+/* ---- critérios ---- */
+let rascunho=null;
+function telaCriterios(){const c=rascunho||(rascunho=JSON.parse(JSON.stringify(S.criterios||{locais:['zona-sul'],max_preco:4500,area_min:30,quartos_min:0,so_aluguel:false})));
+ const primeira=!S.criterios;
+ return'<div class="crit"><h1>'+(primeira?'Seu próximo lar, <em>em poucos toques</em>':'Ajustar critérios')+'</h1>'+
+ '<div class="bloco"><div class="rot">Onde?</div><div class="chips" id="sel">'+c.locais.map(i=>'<button class="chip on" data-tira="'+esc(i)+'">'+esc(LOC[i]?.nome||i)+'<svg class="i x"><use href="#i-x"/></svg></button>').join('')+'</div>'+
+ '<div class="busca-local"><svg class="i"><use href="#i-mais"/></svg><input id="q-local" autocomplete="off" placeholder="Adicionar bairro ou região" aria-label="Adicionar local"><div class="sug" id="sug" hidden></div></div>'+
+ '<div class="chips">'+RAPIDOS.filter(i=>!c.locais.includes(i)).map(i=>'<button class="chip" data-poe="'+i+'">'+esc(LOC[i].nome)+'</button>').join('')+'</div></div>'+
+ '<div class="bloco"><div class="rot">Até quanto por mês? <b id="v-preco">'+brl(c.max_preco)+'</b></div><input type="range" id="r-preco" min="1000" max="15000" step="100" value="'+c.max_preco+'" aria-label="Preço máximo">'+
+ '<label class="linha">Somar condomínio e IPTU no valor<span class="sw"><input type="checkbox" id="c-soma"'+(c.so_aluguel?'':' checked')+'><span></span></span></label></div>'+
+ '<div class="bloco"><div class="rot">Tamanho mínimo <b id="v-area">'+c.area_min+' m²</b></div><input type="range" id="r-area" min="20" max="200" step="5" value="'+c.area_min+'" aria-label="Área mínima">'+
+ '<div class="chips">'+[[0,'Qualquer'],[1,'1+ quarto'],[2,'2+ quartos'],[3,'3+ quartos']].map(([v,t])=>'<button class="chip'+(c.quartos_min===v?' on':'')+'" data-qto="'+v+'">'+t+'</button>').join('')+'</div></div>'+
+ (S.historico.length?'<div class="bloco"><div class="rot" style="font-size:14px;color:var(--mut)">Buscas recentes</div><div class="recentes">'+S.historico.slice(0,4).map((h,i)=>'<button data-hist="'+i+'">'+esc(resumoCrit(h.c))+'</button>').join('')+'</div></div>':'')+
+ '<button class="btn pri" id="ir">Ver imóveis</button></div>'}
+
+/* ---- descobrir ---- */
+let histDec=[];
+function telaDescobrir(){if(!S.criterios){location.hash='#criterios';return''}
+ const f=fila();const top=f[0],seg=f[1];
+ let h='<div class="desc"><div class="barra-d"><span class="resumo">'+esc(resumoCrit(S.criterios))+'</span><a class="btn min" href="#criterios"><svg class="i"><use href="#i-ajuste"/></svg>Ajustar critérios</a></div><div class="pilha" id="pilha">';
+ if(!top){const rodando=job&&!job.fim&&job.status!=='erro';
+  h+='<div class="esperando"><div>'+(rodando?'<div class="luz"><svg class="i"><use href="#i-casa"/></svg></div><h2>'+(job.status==='ligando'?'Ligando o buscador…':'Procurando nos portais…')+'</h2><div>'+(job.status==='ligando'?'Pode levar até um minuto na primeira vez.':'Os imóveis aparecem aqui assim que chegam.')+'</div><div class="prog">'+Object.entries(PORTAIS).map(([k,[n]])=>'<span class="'+(k in(job.resumo||{})?'ok':'')+'">'+n+(k in(job.resumo||{})?' · '+job.resumo[k]:'')+'</span>').join('')+'</div>'
+   :job&&job.status==='erro'?'<h2>Não consegui buscar agora</h2><div>O buscador pode estar fora do ar. Tente de novo em instantes.</div><p><button class="btn sol" id="de-novo">Tentar de novo</button></p>'
+   :'<div class="luz"><svg class="i"><use href="#i-cor"/></svg></div><h2>Você viu tudo por aqui</h2><div>Afrouxe os critérios ou busque de novo mais tarde.</div><p class="fila-btn" style="justify-content:center"><a class="btn" href="#criterios">Ajustar critérios</a><button class="btn sol" id="de-novo">Buscar de novo</button></p>')+'</div></div>'}
+ else{if(seg)h+=carta(seg,'atras');h+=carta(top,'topo')}
+ h+='</div>';
+ if(top){const[pn]=portal(top);h+='<div class="acoes"><button class="circ pq" id="b-volta" aria-label="Desfazer" '+(histDec.length?'':'disabled style="opacity:.4"')+'><svg class="i"><use href="#i-volta"/></svg></button>'+
+  '<button class="circ" id="b-nao" aria-label="Passar"><svg class="i"><use href="#i-x"/></svg></button>'+
+  (okLink(top.link)?'<a class="ver" href="'+esc(top.link)+'" target="_blank" rel="noopener">Ver <span class="lg">no '+esc(pn)+'</span><span class="sm">anúncio</span> <svg class="i" style="width:16px;height:16px"><use href="#i-ext"/></svg></a>':'')+
+  '<button class="circ sim" id="b-sim" aria-label="Quero"><svg class="i"><use href="#i-cor"/></svg></button></div>'}
+ return h+'</div>'}
+function carta(a,cls){const[pn,pc]=portal(a);const n=Math.min((a.fotos||[]).length,12);
+ return'<article class="carta '+cls+'" data-id="'+esc(a.id)+'" data-f="0"><div class="foto">'+fotoHTML(a)+
+ (n>1?'<div class="dots">'+Array.from({length:n},(_,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div>':'')+
+ '<span class="portal"><i style="background:'+pc+'"></i>Anúncio do '+esc(pn)+(outros(a).length?' · também no '+esc(outros(a).map(x=>x.portal).join(', ')):'')+'</span>'+
+ '<span class="selo sim">QUERO</span><span class="selo nao">PASSO</span></div>'+
+ '<div class="info"><div class="preco">'+brl(total(a))+'<small> /mês</small></div><div class="comp">'+esc(comp(a))+'</div>'+
+ '<div class="onde"><b>'+esc(a.bairro)+'</b>'+(a.rua?' · '+esc(a.rua):'')+'</div><div class="specs">'+specs(a)+'</div></div></article>'}
+function decidir(id,status,animar){const a=S.imoveis[id];if(!a)return;
+ const el=document.querySelector('.carta.topo');
+ const fim=()=>{histDec.push({id,antes:a.status});a.status=status;a.decidido=agora();salvar();render();
+  if(status==='match'){const m=document.createElement('div');m.className='match';m.innerHTML='<span>Match!</span>';document.body.appendChild(m);setTimeout(()=>m.remove(),950)}};
+ if(animar&&el){el.style.transform='translate('+(status==='match'?140:-140)+'%,40px) rotate('+(status==='match'?24:-24)+'deg)';el.style.opacity='0';setTimeout(fim,260)}else fim()}
+function desfazer(){const h=histDec.pop();if(!h)return;const a=S.imoveis[h.id];if(a){a.status=h.antes;a.ord=0;delete a.velho}salvar();render()}
+function ligarGestos(){const el=document.querySelector('.carta.topo');if(!el)return;
+ let x0=0,y0=0,dx=0,dy=0,ativo=false,mov=false;const sim=el.querySelector('.selo.sim'),nao=el.querySelector('.selo.nao');
+ el.addEventListener('pointerdown',e=>{ativo=true;mov=false;x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.classList.add('arrasta')});
+ el.addEventListener('pointermove',e=>{if(!ativo)return;dx=e.clientX-x0;dy=e.clientY-y0;if(Math.abs(dx)+Math.abs(dy)>6)mov=true;
+  el.style.transform='translate('+dx+'px,'+dy*.4+'px) rotate('+dx/18+'deg)';sim.style.opacity=Math.max(0,Math.min(1,dx/90));nao.style.opacity=Math.max(0,Math.min(1,-dx/90))});
+ const solta=e=>{if(!ativo)return;ativo=false;el.classList.remove('arrasta');
+  if(Math.abs(dx)>110)return decidir(el.dataset.id,dx>0?'match':'nao',true);
+  el.style.transform='';sim.style.opacity=nao.style.opacity=0;
+  if(!mov){const r=el.getBoundingClientRect();const a=S.imoveis[el.dataset.id];const n=(a.fotos||[]).length;
+   if(e.clientY-r.top>r.height*.62)return abrirDet(a.id);
+   if(n>1){let i=+el.dataset.f+(e.clientX-r.left>r.width/2?1:-1);i=(i+n)%n;el.dataset.f=i;
+    el.querySelector('.foto').firstElementChild.outerHTML=fotoHTML(a,i);el.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}}};
+ el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta)}
+
+/* ---- matches e visitas ---- */
+let ordemM='nota';
+function ordenarM(l){return l.map((a,i)=>[a,i]).sort(([a,i],[b,j])=>{const na=geral(a),nb=geral(b);
+ if(ordemM==='visita'){return String(a.visita||'9').localeCompare(String(b.visita||'9'))||i-j}
+ if((na!=null)!==(nb!=null))return na!=null?-1:1;if(na!=null&&na!==nb)return nb-na;
+ return String(a.visita||'9').localeCompare(String(b.visita||'9'))||String(b.decidido).localeCompare(String(a.decidido))}).map(x=>x[0])}
+const quando=v=>{if(!v)return'';const d=new Date(v);return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function telaMatches(){const l=ordenarM(matches());
+ let h='<div class="cab"><div><h1>Matches</h1><p>Os imóveis que você curtiu. Toque para marcar a visita e dar notas.</p></div>'+
+  (l.length>1?'<div class="seg"><button data-ord="nota" class="'+(ordemM==='nota'?'on':'')+'">Melhor nota</button><button data-ord="visita" class="'+(ordemM==='visita'?'on':'')+'">Próxima visita</button></div>':'')+'</div>';
+ if(!l.length)return h+'<div class="vazio"><div class="luz"><svg class="i"><use href="#i-cor"/></svg></div><div>Nenhum match ainda.</div><a class="btn sol" href="#descobrir">Descobrir imóveis</a></div>';
+ return h+'<div class="grade">'+l.map(a=>{const g=geral(a);return'<button class="mini" data-det="'+esc(a.id)+'"><div class="foto">'+fotoHTML(a)+(g!=null?'<span class="nota">'+g.toLocaleString('pt-BR',{minimumFractionDigits:1})+'</span>':'')+'<span class="portal"><i style="background:'+portal(a)[1]+'"></i>'+esc(portal(a)[0])+'</span></div>'+
+  '<div class="info"><div class="preco">'+brl(total(a))+'<small> /mês</small></div><div class="onde"><b>'+esc(a.bairro)+'</b>'+(a.area?' · '+a.area+' m²':'')+'</div>'+
+  (a.visita?'<span class="tagv"><svg class="i"><use href="#i-cal"/></svg>'+esc(quando(a.visita))+'</span>':'')+'</div></button>'}).join('')+'</div>'}
+function telaVisitas(){const l=matches().filter(a=>a.visita).sort((a,b)=>String(a.visita).localeCompare(String(b.visita)));
+ const hoje=new Date(new Date().toDateString());const prox=l.filter(a=>new Date(a.visita)>=hoje),pass=l.filter(a=>new Date(a.visita)<hoje).reverse();
+ let h='<div class="cab"><div><h1>Visitas</h1><p>Sua agenda de visitas, em ordem.</p></div></div>';
+ if(!l.length)return h+'<div class="vazio"><div class="luz"><svg class="i"><use href="#i-cal"/></svg></div><div>Nenhuma visita marcada. Abra um match e escolha a data.</div><a class="btn sol" href="#matches">Ver matches</a></div>';
+ const grupo=(lista)=>{let dia='',s='';for(const a of lista){const d=new Date(a.visita).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  if(d!==dia){s+='<div class="dia">'+esc(d)+'</div>';dia=d}
+  s+='<button class="item" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+new Date(a.visita).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+esc(a.bairro)+'</b><small>'+esc(a.rua||'')+' · '+brl(total(a))+'/mês · '+esc(portal(a)[0])+'</small></div><span></span></button>'}return s};
+ return h+'<div class="lista">'+grupo(prox)+(pass.length?'<div class="dia" style="margin-top:28px">Já visitados</div>'+grupo(pass):'')+'</div>'}
+function telaRecuperar(){const l=Object.values(S.imoveis).filter(a=>a.status==='nao').sort((a,b)=>String(b.decidido).localeCompare(String(a.decidido)));
+ let h='<div class="cab"><div><h1>Recuperar</h1><p>Passou um imóvel sem querer? Traga de volta.</p></div></div>';
+ if(!l.length)return h+'<div class="vazio"><div>Nada por aqui.</div></div>';
+ return h+'<div class="lista">'+l.slice(0,200).map(a=>'<div class="item" style="cursor:default"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+(a.area?a.area+' m² · ':'')+esc(portal(a)[0])+'</small></div>'+
+  '<div class="fila-btn"><button class="btn min" data-rec="'+esc(a.id)+'">Recuperar</button><button class="btn min sol" data-quero="'+esc(a.id)+'" aria-label="Dar match"><svg class="i" style="width:18px;height:18px"><use href="#i-cor"/></svg></button></div></div>').join('')+'</div>'}
+
+/* ---- detalhe ---- */
+function abrirDet(id){const a=S.imoveis[id];if(!a)return;const[pn,pc]=portal(a);const d=$('#d-det');
+ const fotos=(a.fotos||[]).length?a.fotos.map((_,i)=>'<div>'+fotoHTML(a,i)+'</div>').join(''):'<div>'+fotoHTML(a)+'</div>';
+ d.innerHTML='<div style="position:relative"><button class="fechar" data-fecha aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button><div class="fotos">'+fotos+'</div><span class="portal"><i style="background:'+pc+'"></i>Anúncio do '+esc(pn)+'</span></div>'+
+ '<div class="corpo"><div><div class="preco">'+brl(total(a))+'<small> /mês</small></div><div class="onde" style="white-space:normal"><b>'+esc(a.bairro)+'</b>'+(a.rua?' · '+esc(a.rua):'')+'</div><div class="specs">'+specs(a)+'</div></div>'+
+ '<div class="tab-precos"><div><small>Aluguel</small><b>'+brl(a.aluguel)+'</b></div><div><small>'+(a.fonte==='quintoandar'?'Cond. + IPTU':'Condomínio')+'</small><b>'+brl(a.condominio)+'</b></div><div><small>IPTU/mês</small><b>'+(a.fonte==='quintoandar'?'incluso':brl(a.iptu))+'</b></div></div>'+
+ (a.titulo?'<div style="color:var(--mut)">'+esc(a.titulo)+'</div>':'')+
+ (okLink(a.link)?'<a class="btn sol" href="'+esc(a.link)+'" target="_blank" rel="noopener">Ver anúncio no '+esc(pn)+' <svg class="i"><use href="#i-ext"/></svg></a>':'')+
+ (outros(a).length?'<div class="fila-btn">'+outros(a).map(x=>'<a class="btn min" href="'+esc(x.link)+'" target="_blank" rel="noopener">Também no '+esc(x.portal)+'</a>').join('')+'</div>':'')+
+ (a.status==='match'?'<label class="campo">Visita<input type="datetime-local" data-campo="visita" value="'+esc(a.visita||'')+'"></label>'+
+  '<div class="notas"><div class="rot" style="font-size:15px">Suas notas <b id="g-nota" style="font-size:20px">'+(geral(a)??'–')+'</b></div>'+NOTAS.map(n=>{const v=(a.notas||{})[n];return'<label>'+n+'<input type="range" min="0" max="10" step="1" data-nota="'+n+'" value="'+(v??5)+'"><output>'+(v??'–')+'</output></label>'}).join('')+'</div>'+
+  '<label class="campo">Observação<input type="text" data-campo="obs" value="'+esc(a.obs||'')+'" placeholder="Ex.: aceita pet? sol da manhã?"></label>'+
+  '<div class="fila-btn"><button class="btn min" data-mover="nao">Remover dos matches</button></div>'
+  :'<div class="fila-btn"><button class="btn sol" data-mover="match"><svg class="i"><use href="#i-cor"/></svg>Dar match</button>'+(a.status==='nao'?'<button class="btn" data-mover="fila">Voltar para a fila</button>':'<button class="btn" data-mover="nao">Passar</button>')+'</div>')+
+ '</div>';d.dataset.id=id;d.showModal()}
+$('#d-det').addEventListener('input',e=>{const a=S.imoveis[$('#d-det').dataset.id];if(!a)return;const t=e.target;
+ if(t.dataset.nota){a.notas=a.notas||{};a.notas[t.dataset.nota]=+t.value;t.nextElementSibling.textContent=t.value;$('#g-nota').textContent=geral(a);salvar()}
+ if(t.dataset.campo){a[t.dataset.campo]=t.value;salvar()}});
+$('#d-det').addEventListener('click',e=>{const d=$('#d-det');if(e.target===d||e.target.closest('[data-fecha]'))return d.close();
+ const m=e.target.closest('[data-mover]');if(m){const a=S.imoveis[d.dataset.id];a.status=m.dataset.mover;a.decidido=agora();if(a.status==='fila'){a.ord=0;delete a.velho}salvar();d.close();toast(a.status==='match'?'Salvo nos matches':a.status==='nao'?'Movido para Recuperar':'De volta à fila')}});
+$('#d-det').addEventListener('close',()=>render());
+
+/* ---- conta ---- */
+function telaConta(){const d=$('#d-conta');
+ if(!sb){d.innerHTML='<div class="conta"><h2>Contas em breve</h2><p style="margin:0;color:var(--mut)">Por enquanto seus matches ficam salvos neste navegador.</p><button class="btn" data-fecha>Ok</button></div>'}
+ else if(user){d.innerHTML='<div class="conta"><h2>Sua conta</h2><p style="margin:0;color:var(--mut)">'+esc(user.email)+'<br>Seus critérios, matches e visitas ficam salvos em qualquer aparelho.</p><div class="fila-btn"><button class="btn" id="sair">Sair</button><button class="btn sol" data-fecha>Fechar</button></div></div>'}
+ else{d.innerHTML='<form class="conta" id="f-conta"><h2 id="c-tit">Entrar</h2><p style="margin:0;color:var(--mut)">Salve seus matches e visitas em qualquer aparelho.</p>'+
+  '<label class="campo">E-mail<input type="email" name="email" required autocomplete="email"></label><label class="campo">Senha<input type="password" name="senha" required minlength="6" autocomplete="current-password"></label>'+
+  '<div class="erro" id="c-erro"></div><button class="btn pri" id="c-ok">Entrar</button><button type="button" class="btn" id="c-troca">Criar conta</button><button type="button" class="btn min" data-fecha style="border:0">Agora não</button></form>'}
+ d.showModal()}
+$('#d-conta').addEventListener('click',async e=>{const d=$('#d-conta');if(e.target===d||e.target.closest('[data-fecha]'))return d.close();
+ if(e.target.id==='c-troca'){const criar=$('#c-ok').textContent==='Entrar';$('#c-ok').textContent=criar?'Criar conta':'Entrar';$('#c-tit').textContent=criar?'Criar conta':'Entrar';e.target.textContent=criar?'Já tenho conta':'Criar conta'}
+ if(e.target.id==='sair'){await sb.auth.signOut();user=null;d.close();marcaConta();toast('Você saiu da conta')}});
+$('#d-conta').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const criar=$('#c-ok').textContent!=='Entrar';$('#c-erro').textContent='';$('#c-ok').disabled=true;
+ try{const r=criar?await sb.auth.signUp({email:f.email.value,password:f.senha.value}):await sb.auth.signInWithPassword({email:f.email.value,password:f.senha.value});
+  if(r.error)throw r.error;if(!r.data.session){$('#c-erro').textContent='Confirme o e-mail que enviamos e depois entre.';return}
+  await aoEntrar(r.data.session.user);$('#d-conta').close();toast(criar?'Conta criada!':'Bem-vindo de volta!')}
+ catch(err){$('#c-erro').textContent=/invalid/i.test(err.message)?'E-mail ou senha incorretos.':/registered/i.test(err.message)?'Esse e-mail já tem conta. Entre.':err.message}
+ finally{$('#c-ok').disabled=false}});
+async function aoEntrar(u){user=u;marcaConta();
+ try{const{data}=await sb.from('perfis').select('estado').eq('user_id',u.id).maybeSingle();const r=data&&data.estado;
+  if(r){for(const[k,v]of Object.entries(r.imoveis||{})){const l=S.imoveis[k];if(!l||l.status==='fila'||String(v.decidido)>String(l.decidido))S.imoveis[k]=v}
+   if(r.criterios&&!S.criterios)S.criterios=r.criterios;S.historico=[...(S.historico||[]),...(r.historico||[])].slice(0,8)}
+  salvar();await sincronizar();render()}catch(e){}}
+function marcaConta(){$('#conta-t').textContent=user?'Minha conta':'Entrar'}
+
+/* ================= render e eventos ================= */
+function render(suave){contadores();const a=aba();
+ if(a==='conta'){history.replaceState(null,'','#'+(prevAba||'descobrir'));telaConta();return render()}
+ if(suave&&a==='descobrir'&&document.querySelector('.carta.topo.arrasta'))return;
+ if(a!=='criterios')rascunho=null;
+ $('#tela').innerHTML={descobrir:telaDescobrir,matches:telaMatches,visitas:telaVisitas,recuperar:telaRecuperar,criterios:telaCriterios}[a]();
+ if(a==='descobrir')ligarGestos()}
+let prevAba='descobrir';
+window.addEventListener('hashchange',()=>{if(aba()!=='conta'&&aba()!=='criterios')prevAba=aba();render();window.scrollTo(0,0)});
+
+let tToast=0;
+function toast(t,des){$('#toast-t').textContent=t;const b=$('#toast-b');b.hidden=!des;b.onclick=()=>{des();$('#toast').classList.remove('on')};
+ $('#toast').classList.add('on');clearTimeout(tToast);tToast=setTimeout(()=>$('#toast').classList.remove('on'),3500)}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-det]');if(!t||t.closest('dialog'))return;
+ if(t.id==='b-sim'||t.id==='b-nao'){const top=fila()[0];if(top)decidir(top.id,t.id==='b-sim'?'match':'nao',true);return}
+ if(t.id==='b-volta')return desfazer();
+ if(t.id==='de-novo')return buscar();
+ if(t.dataset.det)return abrirDet(t.dataset.det);
+ if(t.dataset.ord){ordemM=t.dataset.ord;return render()}
+ if(t.dataset.rec){const a=S.imoveis[t.dataset.rec];a.status='fila';a.ord=0;delete a.velho;salvar();render();return toast('De volta à fila de Descobrir')}
+ if(t.dataset.quero){const a=S.imoveis[t.dataset.quero];a.status='match';a.decidido=agora();salvar();render();return toast('Salvo nos matches')}
+ // critérios
+ const c=rascunho;if(!c)return;
+ if(t.dataset.tira){c.locais=c.locais.filter(i=>i!==t.dataset.tira);return render()}
+ if(t.dataset.poe){if(!c.locais.includes(t.dataset.poe))c.locais.push(t.dataset.poe);return render()}
+ if(t.dataset.qto!=null){c.quartos_min=+t.dataset.qto;return render()}
+ if(t.dataset.hist!=null){rascunho=JSON.parse(JSON.stringify(S.historico[+t.dataset.hist].c));return render()}
+ if(t.dataset.sug){if(!c.locais.includes(t.dataset.sug))c.locais.push(t.dataset.sug);render();const q=$('#q-local');if(q)q.focus();return}
+ if(t.id==='ir'){if(!c.locais.length){toast('Escolha pelo menos um lugar');return}
+  const mudou=JSON.stringify(c)!==JSON.stringify(S.criterios);S.criterios=c;rascunho=null;salvar();location.hash='#descobrir';if(mudou||!fila().length)buscar();else render()}});
+document.addEventListener('input',e=>{const c=rascunho,t=e.target;if(!c)return;
+ if(t.id==='r-preco'){c.max_preco=+t.value;$('#v-preco').textContent=brl(c.max_preco)}
+ if(t.id==='r-area'){c.area_min=+t.value;$('#v-area').textContent=c.area_min+' m²'}
+ if(t.id==='c-soma')c.so_aluguel=!t.checked;
+ if(t.id==='q-local'){const q=norm(t.value),box=$('#sug');if(!q){box.hidden=true;return}
+  const l=LOCAIS.filter(x=>!c.locais.includes(x.id)&&norm(x.nome).includes(q)).slice(0,8);
+  box.innerHTML=l.length?l.map((x,i)=>'<button data-sug="'+x.id+'" class="'+(i?'':'ativo')+'"><span>'+esc(x.nome)+'</span><small>'+esc(x.sub)+'</small></button>').join(''):'<div style="padding:10px;color:var(--mut)">Ainda não buscamos nesse lugar</div>';box.hidden=false}});
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='q-local'&&e.key==='Enter'){e.preventDefault();const b=$('#sug button');if(b)b.click();return}
+ if(aba()!=='descobrir'||e.target.closest('input,dialog'))return;const top=fila()[0];if(!top)return;
+ if(e.key==='ArrowRight')decidir(top.id,'match',true);if(e.key==='ArrowLeft')decidir(top.id,'nao',true);
+ if(e.key==='Backspace')desfazer()});
+
+/* ================= início ================= */
+if(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+ sb.auth.getSession().then(({data})=>{if(data&&data.session)aoEntrar(data.session.user)})}catch(e){sb=null}}
+if(!S.criterios&&!location.hash)location.hash='#criterios';
+render();marcaEstado();
+acordar().then(ok=>{if(ok&&S.criterios&&(!fila().length||Date.now()-S.ultimaBusca>3*3600e3))buscar()});
+}
+</script>
+</body>
+</html>
