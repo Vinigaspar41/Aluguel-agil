@@ -86,7 +86,7 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
   <a class="nav" href="#conta" id="nav-conta"><svg class="i"><use href="#i-user"/></svg><span class="t" id="conta-t">Entrar</span><span class="t2">Conta</span></a>
   <div class="pe">
    <div class="estado" id="estado"><i></i><span>Ligando o buscador…</span></div>
-   <div>Imóveis do ZAP Imóveis, Viva Real, QuintoAndar e OLX. O contato e o aluguel são feitos no portal de cada anúncio.</div>
+   <div id="fontes-txt">Imóveis do ZAP Imóveis, Viva Real e QuintoAndar. O contato e o aluguel são feitos no portal de cada anúncio.</div>
   </div>
  </nav>
  <main>
@@ -286,11 +286,13 @@ function resumoCrit(c){if(!c)return'';const l=c.locais.map(i=>LOC[i]?.nome||i);
  return(l.length>2?l.slice(0,2).join(', ')+' +'+(l.length-2):l.join(' e '))+' · até '+brl(c.max_preco)+(c.area_min>20?' · '+c.area_min+'m²+':'')+(c.quartos_min?' · '+c.quartos_min+'+ qto':'')}
 
 /* ================= servidor ================= */
-let online=null,job=null,tPoll=0;
+let online=null,job=null,tPoll=0,ATIVAS=['zap','vivareal','quintoandar'];
 function marcaEstado(){for(const el of[$('#estado'),$('#estado-m')]){el.className='estado '+(online?'ok':online===false?'':'liga');
  const s=el.querySelector('span');if(s)s.textContent=online?'Buscador ligado':online===false?'Buscador fora do ar':'Ligando o buscador…'}}
 async function acordar(){const t0=Date.now();
- while(Date.now()-t0<95000){try{const r=await fetch(API+'/api/status',{cache:'no-store'});if(r.ok){online=true;marcaEstado();return true}}catch(e){}
+ while(Date.now()-t0<95000){try{const r=await fetch(API+'/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.fontes&&Object.keys(d.fontes).length){ATIVAS=Object.keys(d.fontes);
+   const n=ATIVAS.map(f=>(PORTAIS[f]||[f])[0]);$('#fontes-txt').textContent='Imóveis do '+(n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])+'. O contato e o aluguel são feitos no portal de cada anúncio.'}
+  online=true;marcaEstado();return true}}catch(e){}
   await new Promise(r=>setTimeout(r,4000))}
  online=false;marcaEstado();return false}
 async function buscar(){if(!S.criterios)return;
@@ -348,7 +350,7 @@ function telaDescobrir(){if(!S.criterios){location.hash='#criterios';return''}
  const f=fila();const top=f[0],seg=f[1];
  let h='<div class="desc"><div class="barra-d"><span class="resumo">'+esc(resumoCrit(S.criterios))+'</span><a class="btn min" href="#criterios"><svg class="i"><use href="#i-ajuste"/></svg>Ajustar critérios</a></div><div class="pilha" id="pilha">';
  if(!top){const rodando=job&&!job.fim&&job.status!=='erro';
-  h+='<div class="esperando"><div>'+(rodando?'<div class="luz"><svg class="i"><use href="#i-casa"/></svg></div><h2>'+(job.status==='ligando'?'Ligando o buscador…':'Procurando nos portais…')+'</h2><div>'+(job.status==='ligando'?'Pode levar até um minuto na primeira vez.':'Os imóveis aparecem aqui assim que chegam.')+'</div><div class="prog">'+Object.entries(PORTAIS).map(([k,[n]])=>'<span class="'+(k in(job.resumo||{})?'ok':'')+'">'+n+(k in(job.resumo||{})?' · '+job.resumo[k]:'')+'</span>').join('')+'</div>'
+  h+='<div class="esperando"><div>'+(rodando?'<div class="luz"><svg class="i"><use href="#i-casa"/></svg></div><h2>'+(job.status==='ligando'?'Ligando o buscador…':'Procurando nos portais…')+'</h2><div>'+(job.status==='ligando'?'Pode levar até um minuto na primeira vez.':'Os imóveis aparecem aqui assim que chegam.')+'</div><div class="prog">'+ATIVAS.map(k=>[k,PORTAIS[k]||[k]]).map(([k,[n]])=>'<span class="'+(k in(job.resumo||{})?'ok':'')+'">'+n+(k in(job.resumo||{})?' · '+job.resumo[k]:'')+'</span>').join('')+'</div>'
    :job&&job.status==='erro'?'<h2>Não consegui buscar agora</h2><div>O buscador pode estar fora do ar. Tente de novo em instantes.</div><p><button class="btn sol" id="de-novo">Tentar de novo</button></p>'
    :'<div class="luz"><svg class="i"><use href="#i-cor"/></svg></div><h2>Você viu tudo por aqui</h2><div>Afrouxe os critérios ou busque de novo mais tarde.</div><p class="fila-btn" style="justify-content:center"><a class="btn" href="#criterios">Ajustar critérios</a><button class="btn sol" id="de-novo">Buscar de novo</button></p>')+'</div></div>'}
  else{if(seg)h+=carta(seg,'atras');h+=carta(top,'topo')}

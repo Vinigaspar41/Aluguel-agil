@@ -105,6 +105,21 @@ _B = [  # nome, zona, lat, lon
 BAIRROS = {slug(n): {"nome": n, "zona": z, "lat": la, "lon": lo} for n, z, la, lo in _B}
 
 
+EXTRAS = {norm(n): z for z, ns in {
+    "zona-sul": ["Rocinha", "Vidigal", "Lagoa Rodrigo de Freitas", "Jardim Botanico"],
+    "centro": ["Paquetá", "Benfica", "Mangueira", "Caju", "Vasco da Gama", "Rio Comprido"],
+    "zona-norte": ["Rocha", "Riachuelo", "Sampaio", "Engenho de Dentro", "Lins de Vasconcelos", "Abolição",
+                   "Piedade", "Encantado", "Pilares", "Água Santa", "Del Castilho", "Higienópolis", "Bonsucesso",
+                   "Ramos", "Olaria", "Irajá", "Vista Alegre", "Vicente de Carvalho", "Tomás Coelho", "Cascadura",
+                   "Campinho", "Oswaldo Cruz", "Bento Ribeiro", "Marechal Hermes", "Ilha do Governador", "Tauá",
+                   "Cocotá", "Portuguesa", "Freguesia (Ilha do Governador)", "Pechincha", "Alto da Boa Vista",
+                   "Usina", "Benfica", "São Francisco Xavier", "Jacaré", "Maria da Graça", "Inhaúma"],
+    "zona-oeste": ["Vargem Pequena", "Vargem Grande", "Camorim", "Anil", "Gardênia Azul", "Curicica",
+                   "Tanque", "Praça Seca", "Vila Valqueire", "Bangu", "Realengo", "Santa Cruz", "Guaratiba",
+                   "Sepetiba", "Grumari", "Joá", "Cidade de Deus", "Freguesia"],
+}.items() for n in ns}
+
+
 def catalogo() -> list[dict]:
     """Locais que o site oferece, na ordem em que aparecem."""
     out = [{"id": "rio", "tipo": "cidade", "nome": CIDADE["nome"]}]
@@ -228,12 +243,18 @@ TIPOS_OK_SLUG = re.compile(r"/imovel/aluguel-(apartamento|flat|cobertura)")
 TIPOS_OK_API = {"APARTMENT", "FLAT", "PENTHOUSE"}
 
 
-def _glue_local(loc: Local) -> dict:
+ZONA_ALT = {"Centro": ["Centro", "Zona Central", None]}
+
+
+def _glue_local(loc: Local, zona_nome: Optional[str] = "") -> dict:
     base = {"addressCountry": "Brasil", "addressState": "Rio de Janeiro", "addressCity": "Rio de Janeiro",
             "addressPointLat": loc.lat, "addressPointLon": loc.lon}
     if loc.tipo == "cidade":
         return {**base, "addressLocationId": "BR>Rio de Janeiro>NULL>Rio de Janeiro", "addressType": "city"}
-    zona = ZONAS[loc.zona]["zap"]
+    zona = ZONAS[loc.zona]["zap"] if zona_nome == "" else zona_nome
+    if zona is None:  # sem zona: só o bairro
+        return {**base, "addressNeighborhood": loc.nome, "addressType": "neighborhood",
+                "addressLocationId": f"BR>Rio de Janeiro>NULL>Rio de Janeiro>{loc.nome}"}
     if loc.tipo == "zona":
         return {**base, "addressZone": zona, "addressType": "zone",
                 "addressLocationId": f"BR>Rio de Janeiro>NULL>Rio de Janeiro>{zona}"}
@@ -248,20 +269,40 @@ def fotos_glue(it: dict, l: dict) -> list:
             continue
         u = str(m.get("url") or "")
         u = u.replace("{action}", "crop").replace("{width}x{height}", "800x600")
-        u = u.replace("{width}", "800").replace("{height}", "600")
+        u = u.replace("{width}", "800").replace("{height}", "600").replace("{description}", "foto")
         if u.startswith("http"):
             out.append(u)
     return out
 
 
 def buscar_glue(http: Http, loc: Local, f: dict, fonte: str, max_paginas: int, pausa: float) -> list[Anuncio]:
+    """Tenta o nome da zona do ZAP; se vier vazio (ex.: Centro), tenta as alternativas."""
+    if loc.tipo == "cidade":
+        return _buscar_glue(http, loc, f, fonte, max_paginas, pausa, "")
+    alternativas = ZONA_ALT.get(ZONAS[loc.zona]["zap"], [""])
+    out = []
+    for zn in alternativas:
+        if zn is None and loc.tipo == "zona":  # zona sem nome que funcione: busca bairro a bairro
+            for b in [k for k, v in BAIRROS.items() if v["zona"] == loc.zona][:6]:
+                try:
+                    out += _buscar_glue(http, local_por_id(b), f, fonte, 1, pausa, None)
+                except RuntimeError:
+                    pass
+            return out
+        out = _buscar_glue(http, loc, f, fonte, max_paginas, pausa, zn if zn != ZONAS[loc.zona]["zap"] else "")
+        if out:
+            return out
+    return out
+
+
+def _buscar_glue(http, loc, f, fonte, max_paginas, pausa, zona_nome) -> list[Anuncio]:
     api, dominio, site = GLUE[fonte]
     headers = {"x-domain": dominio, "Origin": site, "Referer": site + "/", "Accept": "application/json"}
     tamanhos = [30, 24, 20, 15, 10]
     out, offset = [], 0
     for pagina in range(max_paginas):
         params = {"business": "RENTAL", "listingType": "USED", "unitTypes": "APARTMENT",
-                  "usageTypes": "RESIDENTIAL", "categoryPage": "RESULT", **_glue_local(loc),
+                  "usageTypes": "RESIDENTIAL", "categoryPage": "RESULT", **_glue_local(loc, zona_nome),
                   "priceMax": int(f["max_preco"]), "usableAreasMin": int(f["area_min"]),
                   "size": tamanhos[0], "from": offset, "page": pagina + 1}
         while True:
@@ -342,8 +383,8 @@ def fotos_qa(s: dict) -> list:
                     x = x.get("url") or x.get("name") or x.get("fileName")
                 if x:
                     nomes.append(str(x))
-    if s.get("coverImage"):
-        nomes.insert(0, str(s["coverImage"]))
+    if s.get("coverImage") and not nomes:
+        nomes.append(str(s["coverImage"]))
     out = []
     for n in dict.fromkeys(nomes):
         out.append(n if n.startswith("http") else QA_IMG + n.lstrip("/"))
@@ -497,15 +538,17 @@ def filtrar(anuncios: list[Anuncio], locais: list[Local], f: dict) -> tuple[list
     nomes = [norm(l.nome) for l in locais if l.tipo == "bairro"]
     zonas = {l.id for l in locais if l.tipo == "zona"}
     cidade = any(l.tipo == "cidade" for l in locais)
-    zona_do_bairro = {norm(v["nome"]): v["zona"] for v in BAIRROS.values()}
+    zona_do_bairro = {norm(v["nome"]): v["zona"] for v in BAIRROS.values()} | EXTRAS
     ok, desc = [], Counter()
     for a in anuncios:
         nb = norm(a.bairro)
         if a.municipio and norm(a.municipio) != "rio de janeiro":
             desc["fora da cidade"] += 1
             continue
-        dentro = (cidade or any(t in nb for t in nomes) or a.local_id in zonas
-                  or zona_do_bairro.get(nb) in zonas)
+        zb = zona_do_bairro.get(nb)
+        dentro = (cidade or any(t in nb for t in nomes) or zb in zonas
+                  # bairro fora do catálogo: confia na zona pedida ao portal (QuintoAndar busca por mapa, não confia)
+                  or (zb is None and a.local_id in zonas and a.fonte != "quintoandar"))
         if not dentro:
             desc["fora dos locais"] += 1
             continue

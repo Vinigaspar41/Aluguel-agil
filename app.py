@@ -34,6 +34,8 @@ SITE = PASTA / "docs"
 MAX_PAGINAS = int(os.environ.get("MAX_PAGINAS", "3"))
 PAUSA = float(os.environ.get("PAUSA", "1.0"))
 CACHE_TTL = 2 * 3600
+# OLX bloqueia servidores na nuvem; ligue com FONTES=zap,vivareal,quintoandar,olx se rodar em casa
+ATIVAS = [f for f in os.environ.get("FONTES", "zap,vivareal,quintoandar").split(",") if f in P.FONTES]
 JOB_TTL = 3600
 
 _pool = ThreadPoolExecutor(max_workers=3)          # no máximo 3 consultas aos portais ao mesmo tempo
@@ -128,7 +130,7 @@ class Handler(SimpleHTTPRequestHandler):
         caminho = self.path.split("?")[0]
         if caminho == "/api/status":
             return self._json(200, {"ok": True, "motor": P.Http().motor, "locais": P.catalogo(),
-                                    "fontes": P.NOMES_FONTES})
+                                    "fontes": {f: P.NOMES_FONTES[f] for f in ATIVAS}})
         if caminho.startswith("/api/busca/"):
             job = _jobs.get(caminho.rsplit("/", 1)[-1])
             if not job:
@@ -162,7 +164,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"erro": "escolha pelo menos um local"})
         filtros = {"max_preco": float(p.get("max_preco") or 4500), "area_min": float(p.get("area_min") or 30),
                    "quartos_min": int(p.get("quartos_min") or 0), "so_aluguel": bool(p.get("so_aluguel"))}
-        fontes = [f for f in (p.get("fontes") or list(P.FONTES)) if f in P.FONTES] or list(P.FONTES)
+        fontes = [f for f in (p.get("fontes") or ATIVAS) if f in ATIVAS] or ATIVAS
         _limpar_antigos()
         jid = uuid.uuid4().hex[:12]
         _jobs[jid] = {"criado": time.time(), "status": "rodando", "feitos": 0, "total": len(locais) * len(fontes),
