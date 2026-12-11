@@ -326,7 +326,7 @@ function fotoHTML(a,i=0,classe=''){const f=(a.fotos||[])[i];
 const portal=a=>PORTAIS[a.fonte]||[a.portal||'Portal','#999'];
 const outros=a=>{const v=new Set([a.fonte]);return(a.tambem_em||[]).filter(x=>okLink(x.link)&&!v.has(x.fonte)&&v.add(x.fonte))};
 function specs(a){return[a.area?a.area+' m²':'',a.quartos!=null?a.quartos+(a.quartos===1?' quarto':' quartos'):'',a.banheiros?a.banheiros+(a.banheiros===1?' banheiro':' banheiros'):'',a.vagas?a.vagas+(a.vagas===1?' vaga':' vagas'):''].filter(Boolean).map(s=>'<span>'+s+'</span>').join('')}
-function comp(a){if(a.fonte==='quintoandar'&&a.total_inclui_taxas)return'Aluguel '+brl(a.aluguel)+' · Cond.+IPTU '+brl(a.condominio)+' · + seguro e taxa';
+function comp(a){if(a.fonte==='quintoandar'&&a.total_inclui_taxas)return'Aluguel '+brl(a.aluguel)+(a.condominio?' · Cond.+IPTU '+brl(a.condominio):'')+' · total com seguro e taxa';
  return['Aluguel '+brl(a.aluguel),a.condominio!=null?'Cond. '+brl(a.condominio):'Cond. não informado',a.iptu?'IPTU '+brl(a.iptu):''].filter(Boolean).join(' · ')}
 
 /* ---- critérios ---- */
