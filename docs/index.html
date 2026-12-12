@@ -42,55 +42,80 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></symbol>
  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+ <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></symbol>
+ <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
 </svg>
 
 <style>
-.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100dvh}
-.lado{position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
-.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;padding:4px 10px 18px;text-decoration:none}
-.lamp{width:34px;height:34px;border-radius:50%;background:var(--sol);display:grid;place-items:center;color:#1d1a14;box-shadow:0 0 0 6px var(--glow)}
+.app{--w:248px;display:grid;grid-template-columns:var(--w) minmax(0,1fr);min-height:100dvh;transition:grid-template-columns .2s}
+.app.recolhido{--w:76px}
+.lado{position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);padding:18px 12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--bg);z-index:25;overflow:hidden}
+.topo-lado{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 14px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:4px 6px;text-decoration:none;white-space:nowrap}
+.lamp{width:34px;height:34px;flex:none;border-radius:50%;background:var(--sol);display:grid;place-items:center;color:#1d1a14;box-shadow:0 0 0 6px var(--glow)}
 .lamp svg{width:19px;height:19px}
-.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;text-decoration:none;color:var(--mut);font-weight:500;min-height:46px}
-.nav:hover{color:var(--ink)}
+.ico{width:40px;height:40px;flex:none;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.ico:hover{background:var(--glow);color:var(--ink)}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;text-decoration:none;color:var(--mut);font-weight:500;min-height:46px;white-space:nowrap;position:relative}
+.nav:hover{color:var(--ink);background:color-mix(in srgb,var(--glow) 50%,transparent)}
 .nav[aria-current=page]{background:var(--glow);color:var(--ink)}
-.nav .n{margin-left:auto;font-size:13px;font-weight:600;background:var(--sol);color:#1d1a14;border-radius:99px;padding:0 8px;min-width:22px;text-align:center}
+.nav .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nav .n{margin-left:auto;flex:none;font-size:13px;font-weight:600;background:var(--sol);color:#1d1a14;border-radius:99px;padding:0 8px;min-width:22px;text-align:center}
 .nav .n:empty{display:none}
-.lado .pe{margin-top:auto;font-size:12.5px;color:var(--mut);padding:0 10px;display:grid;gap:10px}
+.lado .pe{margin-top:auto;display:grid;gap:12px}
+.lado .info-pe{font-size:12.5px;color:var(--mut);padding:0 8px;display:grid;gap:8px}
+.perfil{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;text-decoration:none;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.perfil[aria-current=page]{border-color:var(--sol2)}
+.av{width:36px;height:36px;flex:none;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.perfil .t{display:grid;line-height:1.2;overflow:hidden}
+.perfil .t b{overflow:hidden;text-overflow:ellipsis}
+.perfil small{color:var(--mut)}
 .estado{display:flex;align-items:center;gap:8px}
-.estado i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.estado i{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}
 .estado.ok i{background:#3fb56b}.estado.liga i{background:var(--sol2);animation:pis 1s infinite alternate}
 @keyframes pis{to{opacity:.3}}
+.app.recolhido .t,.app.recolhido .info-pe,.app.recolhido .marca span:not(.lamp){display:none}
+.app.recolhido .topo-lado{flex-direction:column;gap:10px}
+.app.recolhido .nav{justify-content:center;padding:11px 0}
+.app.recolhido .nav .n{position:absolute;top:4px;right:6px;font-size:11px;min-width:18px;padding:0 5px}
+.app.recolhido .perfil{justify-content:center;border:0;background:transparent}
 main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
-@media(max-width:820px){
- .app{grid-template-columns:1fr}
- .lado{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:20;gap:0}
- .lado .marca,.lado .pe,.nav .t{display:none}
- .nav{flex-direction:column;gap:2px;padding:8px 10px;font-size:11px;position:relative}
- .nav .t2{display:block}
- .nav .n{position:absolute;top:2px;right:2px;margin:0;font-size:11px;min-width:18px;padding:0 5px}
- main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
- .topo-m{display:flex!important}
-}
-.nav .t2{display:none}
-.ver .sm{display:none}@media(max-width:820px){.ver .sm{display:inline}}
-.topo-m{display:none;align-items:center;justify-content:space-between;margin-bottom:10px}
+.topo-m{display:none;align-items:center;gap:8px;margin-bottom:10px}
 .topo-m .marca{padding:0;font-size:19px}
+.topo-m .estado{margin-left:auto}
+.veu{display:none}
+@media(max-width:820px){
+ .app,.app.recolhido{grid-template-columns:1fr}
+ .lado{position:fixed;left:0;top:0;bottom:0;width:min(290px,84vw);transform:translateX(-105%);transition:transform .25s;box-shadow:var(--sombra);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .app.aberto .lado{transform:none}
+ .app.aberto .veu{display:block;position:fixed;inset:0;background:rgba(25,20,10,.35);z-index:24}
+ .app.recolhido .t,.app.recolhido .info-pe,.app.recolhido .marca span:not(.lamp){display:revert}
+ .app.recolhido .topo-lado{flex-direction:row}.app.recolhido .nav{justify-content:flex-start;padding:11px 14px}
+ .app.recolhido .nav .n{position:static;margin-left:auto}.app.recolhido .perfil{justify-content:flex-start;border:1px solid var(--line);background:var(--card)}
+ main{padding:12px 14px calc(20px + env(safe-area-inset-bottom))}
+ .topo-m{display:flex}
+}
+.ver .sm{display:none}@media(max-width:820px){.ver .sm{display:inline}}
 </style>
-<div class="app">
+<div class="app" id="app">
  <nav class="lado" aria-label="Menu">
-  <a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a>
-  <a class="nav" href="#descobrir"><svg class="i"><use href="#i-cartas"/></svg><span class="t">Descobrir</span><span class="t2">Descobrir</span><span class="n" id="n-fila"></span></a>
-  <a class="nav" href="#matches"><svg class="i"><use href="#i-cor"/></svg><span class="t">Matches</span><span class="t2">Matches</span><span class="n" id="n-match"></span></a>
-  <a class="nav" href="#visitas"><svg class="i"><use href="#i-cal"/></svg><span class="t">Visitas</span><span class="t2">Visitas</span><span class="n" id="n-vis"></span></a>
-  <a class="nav" href="#recuperar"><svg class="i"><use href="#i-volta"/></svg><span class="t">Recuperar</span><span class="t2">Recuperar</span></a>
-  <a class="nav" href="#conta" id="nav-conta"><svg class="i"><use href="#i-user"/></svg><span class="t" id="conta-t">Entrar</span><span class="t2">Conta</span></a>
+  <div class="topo-lado"><a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span><span>Aluguel Ágil</span></a>
+   <button class="ico" id="b-recolhe" aria-label="Recolher menu" title="Recolher menu"><svg class="i"><use href="#i-painel"/></svg></button></div>
+  <a class="nav" href="#itens" title="Itens encontrados"><svg class="i"><use href="#i-lista"/></svg><span class="t">Itens encontrados</span><span class="n" id="n-itens"></span></a>
+  <a class="nav" href="#descobrir" title="Navegar"><svg class="i"><use href="#i-cartas"/></svg><span class="t">Navegar</span></a>
+  <a class="nav" href="#visitas" title="Interessados"><svg class="i"><use href="#i-cor"/></svg><span class="t">Interessados</span><span class="n" id="n-int"></span></a>
+  <a class="nav" href="#recuperar" title="Recuperar"><svg class="i"><use href="#i-volta"/></svg><span class="t">Recuperar</span></a>
   <div class="pe">
-   <div class="estado" id="estado"><i></i><span>Ligando o buscador…</span></div>
-   <div id="fontes-txt">Imóveis do ZAP Imóveis, Viva Real e QuintoAndar. O contato e o aluguel são feitos no portal de cada anúncio.</div>
+   <div class="info-pe"><div class="estado" id="estado"><i></i><span>Ligando o buscador…</span></div>
+    <div id="fontes-txt">Imóveis do ZAP Imóveis, Viva Real e QuintoAndar. O contato e o aluguel são feitos no portal de cada anúncio.</div></div>
+   <a class="perfil" href="#conta" title="Minha conta"><span class="av" id="av">?</span><span class="t"><b id="perfil-nome">Entrar</b><small id="perfil-sub">Crie sua conta</small></span></a>
   </div>
  </nav>
+ <div class="veu" id="veu"></div>
  <main>
-  <div class="topo-m"><a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a><div class="estado" id="estado-m"><i></i></div></div>
+  <div class="topo-m"><button class="ico" id="b-menu" aria-label="Abrir menu"><svg class="i"><use href="#i-menu"/></svg></button><a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a><div class="estado" id="estado-m"><i></i></div></div>
   <section id="tela" aria-live="polite"></section>
  </main>
 </div>
@@ -135,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .barra-d{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .resumo{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pilha{position:relative;width:100%;height:min(66dvh,620px)}
-@media(max-width:820px){.pilha{height:calc(100dvh - 250px - env(safe-area-inset-bottom));min-height:380px}}
+@media(max-width:820px){.pilha{height:calc(100dvh - 200px - env(safe-area-inset-bottom));min-height:380px}}
 .carta{position:absolute;inset:0;background:var(--card);border-radius:24px;box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column;touch-action:none;user-select:none;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .carta.atras{transform:scale(.95) translateY(14px);opacity:.7}
 .carta.arrasta{transition:none}
@@ -225,15 +250,51 @@ dialog::backdrop{background:rgba(25,20,10,.45)}
 .erro{color:#c0392b;font-size:14px;min-height:1em}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);visibility:hidden;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:40;transition:transform .25s;max-width:92vw;font-size:15px}
 #toast.on{transform:translate(-50%,0);visibility:visible}
-@media(max-width:820px){#toast{bottom:calc(90px + env(safe-area-inset-bottom))}}
+@media(max-width:820px){#toast{bottom:calc(20px + env(safe-area-inset-bottom))}}
 #toast button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600}
 .match{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
 .match span{font-size:clamp(44px,9vw,84px);font-weight:800;color:var(--sol);text-shadow:0 4px 30px rgba(255,200,61,.6);animation:pop .9s ease forwards}
 @keyframes pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.08);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
 </style>
 
+<style>
+.qtd{display:inline-grid;place-items:center;min-width:36px;height:30px;border-radius:99px;background:var(--sol);color:#1d1a14;font-size:16px;padding:0 10px;vertical-align:middle}
+.busc{color:var(--sol2);font-weight:600}
+.item[data-det]{cursor:pointer}
+.item.int{grid-template-columns:76px minmax(0,1fr) auto auto}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tagv.sem{color:var(--mut);background:transparent;border:1px dashed var(--line)}
+.tagv.passou{opacity:.6}
+.nota-l{font-weight:800;border-radius:8px;padding:1px 9px;color:#1d1a14;font-size:14px}
+.nota-l.sem{font-weight:500;color:var(--mut);background:var(--glow)}
+@media(max-width:700px){.item.int{grid-template-columns:64px minmax(0,1fr)}.item.int .th{width:64px;height:54px}.item.int .meta{grid-column:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}.item.int>.btn{grid-column:1/-1}}
+.conta-tela{max-width:560px;display:grid;gap:16px}
+.painel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:14px}
+.painel h2{margin:0;font-size:18px}
+.sub{margin:0;color:var(--mut);font-size:14px}
+.campo input:disabled{color:var(--mut)}
+.aceite{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
+.aceite input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--sol2);flex:none}
+.aceite a,.sub a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sol2);text-underline-offset:3px}
+.termos{max-height:80dvh;overflow:auto}
+.termos h3{margin:6px 0 0;font-size:15px}
+.termos p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+</style>
 <dialog id="d-det" class="det"></dialog>
-<dialog id="d-conta"></dialog>
+<dialog id="d-termos"><div class="conta termos"><h2>Termos de Uso e Política de Privacidade</h2><p class="sub">Versão de 11/12/2026 · Responsável: Vinicius Gaspar</p>
+<h3>1. O que é o Aluguel Ágil</h3><p>O Aluguel Ágil é uma ferramenta gratuita que reúne anúncios públicos de apartamentos para alugar publicados em portais como ZAP Imóveis, Viva Real e QuintoAndar, para ajudar você a filtrar, comparar e organizar suas visitas. O Aluguel Ágil não é imobiliária, não intermedia locações, não cobra comissão e não tem vínculo com os portais ou anunciantes.</p>
+<h3>2. Responsabilidade pelos anúncios</h3><p>Fotos, preços, endereços e demais informações dos imóveis são de responsabilidade de quem os anunciou no portal de origem. Podemos exibir dados desatualizados ou incompletos. Antes de qualquer decisão, confirme tudo no anúncio original e com o anunciante. O contato, a visita e a contratação acontecem fora do Aluguel Ágil, por sua conta e risco. Desconfie de pedidos de pagamento antecipado.</p>
+<h3>3. Sua conta</h3><p>Para criar uma conta você precisa ter 18 anos ou mais e informar dados verdadeiros. Você é responsável por manter sua senha em segredo e por tudo que for feito com a sua conta.</p>
+<h3>4. Dados que coletamos e por quê</h3><p>Coletamos nome completo, como você prefere ser chamado, e-mail e as informações que você mesmo registra (critérios de busca, imóveis de interesse, notas, datas de visita e observações). Usamos esses dados apenas para identificar você, personalizar o atendimento e guardar sua busca entre aparelhos. A base legal é a execução deste serviço que você solicitou (LGPD, art. 7º, V). Não vendemos nem compartilhamos seus dados para publicidade.</p>
+<h3>5. Onde os dados ficam</h3><p>Os dados da conta ficam armazenados no Supabase, provedor de banco de dados e autenticação, com acesso restrito ao seu próprio usuário. Uma cópia fica no seu navegador para o site funcionar mais rápido.</p>
+<h3>6. Seus direitos</h3><p>Você pode acessar e corrigir seus dados na página Minha conta e apagá-los a qualquer momento pelo botão Apagar meus dados. Para pedir a exclusão completa da conta ou tirar dúvidas, abra um chamado em github.com/Vinigaspar41/Aluguel-agil/issues.</p>
+<h3>7. Disponibilidade</h3><p>O serviço é oferecido gratuitamente, como está, e pode ficar fora do ar, mudar ou ser encerrado sem aviso. Ao criar a conta, você declara que leu e concorda com estes termos.</p>
+<div class="fila-btn"><button class="btn sol" data-fecha-d>Entendi</button></div></div></dialog>
+<dialog id="d-nova"><form class="conta" id="f-nova"><h2>Crie sua nova senha</h2>
+<label class="campo">Nova senha<input type="password" name="s1" required minlength="6" autocomplete="new-password"></label>
+<label class="campo">Confirme a nova senha<input type="password" name="s2" required minlength="6" autocomplete="new-password"></label>
+<div class="erro" id="n-msg"></div><button class="btn pri">Salvar nova senha</button></form></dialog>
 <div id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -315,11 +376,10 @@ function receber(a){const ex=S.imoveis[a.id];
  if(decidido(a))return false;S.imoveis[a.id]={...a,status:'fila',ord:++S.ord,visto:agora()};return true}
 
 /* ================= telas ================= */
-const aba=()=>{const h=location.hash.slice(1);return['descobrir','matches','visitas','recuperar','criterios','conta'].includes(h)?h:'descobrir'};
-function contadores(){$('#n-fila').textContent=fila().length||'';$('#n-match').textContent=matches().length||'';
- $('#n-vis').textContent=matches().filter(a=>a.visita&&new Date(a.visita)>=new Date(new Date().toDateString())).length||'';
- document.querySelectorAll('.lado .nav').forEach(n=>n.toggleAttribute('aria-current',n.getAttribute('href')==='#'+aba()));
- document.querySelectorAll('.lado .nav[aria-current]').forEach(n=>n.setAttribute('aria-current','page'))}
+const ABAS=['itens','descobrir','visitas','recuperar','criterios','conta'];
+const aba=()=>{const h=location.hash.slice(1);if(h==='matches')return'visitas';return ABAS.includes(h)?h:'descobrir'};
+function contadores(){$('#n-itens').textContent=fila().length||'';$('#n-int').textContent=matches().length||'';
+ document.querySelectorAll('.lado .nav,.lado .perfil').forEach(n=>{if(n.getAttribute('href')==='#'+aba())n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')})}
 function fotoHTML(a,i=0,classe=''){const f=(a.fotos||[])[i];
  return f?'<img src="'+esc(f)+'" alt="" loading="lazy" referrerpolicy="no-referrer" class="'+classe+'" onerror="this.outerHTML=\'<div class=vazia><svg class=i><use href=#i-casa /></svg></div>\'">'
   :'<div class="vazia"><svg class="i"><use href="#i-casa"/></svg></div>'}
@@ -333,7 +393,7 @@ function comp(a){if(a.fonte==='quintoandar'&&a.total_inclui_taxas)return'Aluguel
 let rascunho=null;
 function telaCriterios(){const c=rascunho||(rascunho=JSON.parse(JSON.stringify(S.criterios||{locais:['zona-sul'],max_preco:4500,area_min:30,quartos_min:0,so_aluguel:false})));
  const primeira=!S.criterios;
- return'<div class="crit"><h1>'+(primeira?'Seu próximo lar, <em>em poucos toques</em>':'Ajustar critérios')+'</h1>'+
+ return'<div class="crit"><h1>'+(apelido()?'Oi, '+esc(apelido())+'. ':'')+(primeira?'Seu próximo lar, <em>em poucos toques</em>':'Ajustar critérios')+'</h1>'+
  '<div class="bloco"><div class="rot">Onde?</div><div class="chips" id="sel">'+c.locais.map(i=>'<button class="chip on" data-tira="'+esc(i)+'">'+esc(LOC[i]?.nome||i)+'<svg class="i x"><use href="#i-x"/></svg></button>').join('')+'</div>'+
  '<div class="busca-local"><svg class="i"><use href="#i-mais"/></svg><input id="q-local" autocomplete="off" placeholder="Adicionar bairro ou região" aria-label="Adicionar local"><div class="sug" id="sug" hidden></div></div>'+
  '<div class="chips">'+RAPIDOS.filter(i=>!c.locais.includes(i)).map(i=>'<button class="chip" data-poe="'+i+'">'+esc(LOC[i].nome)+'</button>').join('')+'</div></div>'+
@@ -387,28 +447,34 @@ function ligarGestos(){const el=document.querySelector('.carta.topo');if(!el)ret
     el.querySelector('.foto').firstElementChild.outerHTML=fotoHTML(a,i);el.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}}};
  el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta)}
 
-/* ---- matches e visitas ---- */
-let ordemM='nota';
-function ordenarM(l){return l.map((a,i)=>[a,i]).sort(([a,i],[b,j])=>{const na=geral(a),nb=geral(b);
- if(ordemM==='visita'){return String(a.visita||'9').localeCompare(String(b.visita||'9'))||i-j}
+/* ---- itens encontrados ---- */
+let ordemI='preco';
+function barraCrit(){return'<a class="btn min" href="#criterios"><svg class="i"><use href="#i-ajuste"/></svg>Ajustar critérios</a>'}
+function telaItens(){if(!S.criterios){location.hash='#criterios';return''}
+ const ord={preco:(a,b)=>(total(a)??9e9)-(total(b)??9e9),area:(a,b)=>(b.area||0)-(a.area||0),m2:(a,b)=>(total(a)??9e9)/(a.area||1)-(total(b)??9e9)/(b.area||1)}[ordemI];
+ const l=fila().sort(ord);const rodando=job&&!job.fim&&job.status!=='erro';
+ let h='<div class="cab"><div><h1>Itens encontrados <span class="qtd">'+l.length+'</span></h1><p>'+esc(resumoCrit(S.criterios))+(rodando?' · <span class="busc">procurando mais…</span>':'')+'</p></div>'+
+  '<div class="fila-btn">'+(l.length>1?'<div class="seg">'+[['preco','Menor preço'],['m2','R$/m²'],['area','Maior área']].map(([v,t])=>'<button data-ordi="'+v+'" class="'+(ordemI===v?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+barraCrit()+'</div></div>';
+ if(!l.length)return h+'<div class="vazio">'+(rodando?'<div class="luz"><svg class="i"><use href="#i-casa"/></svg></div><div>Procurando nos portais…</div>':'<div>Nenhum imóvel para avaliar agora.</div><button class="btn sol" id="de-novo">Buscar de novo</button>')+'</div>';
+ return h+'<div class="lista">'+l.slice(0,400).map(a=>'<div class="item" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+[a.area?a.area+' m²':'',a.quartos!=null?a.quartos+' qto'+(a.quartos===1?'':'s'):'',esc(portal(a)[0])].filter(Boolean).join(' · ')+'</small></div>'+
+  '<div class="fila-btn"><button class="btn min" data-passa="'+esc(a.id)+'" aria-label="Passar"><svg class="i" style="width:18px;height:18px"><use href="#i-x"/></svg></button><button class="btn min sol" data-quero="'+esc(a.id)+'" aria-label="Tenho interesse"><svg class="i" style="width:18px;height:18px"><use href="#i-cor"/></svg></button></div></div>').join('')+'</div>'}
+
+/* ---- interessados (visitas) ---- */
+function ordenarInt(l){const agoraMs=Date.now();const t=a=>{if(!a.visita)return Infinity;const v=new Date(a.visita).getTime();return v>=agoraMs-36e5*3?v:1e15+(agoraMs-v)};
+ return l.map((a,i)=>[a,i]).sort(([a,i],[b,j])=>{const na=geral(a),nb=geral(b);
  if((na!=null)!==(nb!=null))return na!=null?-1:1;if(na!=null&&na!==nb)return nb-na;
- return String(a.visita||'9').localeCompare(String(b.visita||'9'))||String(b.decidido).localeCompare(String(a.decidido))}).map(x=>x[0])}
+ return(t(a)-t(b))||String(b.decidido).localeCompare(String(a.decidido))}).map(x=>x[0])}
 const quando=v=>{if(!v)return'';const d=new Date(v);return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
-function telaMatches(){const l=ordenarM(matches());
- let h='<div class="cab"><div><h1>Matches</h1><p>Os imóveis que você curtiu. Toque para marcar a visita e dar notas.</p></div>'+
-  (l.length>1?'<div class="seg"><button data-ord="nota" class="'+(ordemM==='nota'?'on':'')+'">Melhor nota</button><button data-ord="visita" class="'+(ordemM==='visita'?'on':'')+'">Próxima visita</button></div>':'')+'</div>';
- if(!l.length)return h+'<div class="vazio"><div class="luz"><svg class="i"><use href="#i-cor"/></svg></div><div>Nenhum match ainda.</div><a class="btn sol" href="#descobrir">Descobrir imóveis</a></div>';
- return h+'<div class="grade">'+l.map(a=>{const g=geral(a);return'<button class="mini" data-det="'+esc(a.id)+'"><div class="foto">'+fotoHTML(a)+(g!=null?'<span class="nota">'+g.toLocaleString('pt-BR',{minimumFractionDigits:1})+'</span>':'')+'<span class="portal"><i style="background:'+portal(a)[1]+'"></i>'+esc(portal(a)[0])+'</span></div>'+
-  '<div class="info"><div class="preco">'+brl(total(a))+'<small> /mês</small></div><div class="onde"><b>'+esc(a.bairro)+'</b>'+(a.area?' · '+a.area+' m²':'')+'</div>'+
-  (a.visita?'<span class="tagv"><svg class="i"><use href="#i-cal"/></svg>'+esc(quando(a.visita))+'</span>':'')+'</div></button>'}).join('')+'</div>'}
-function telaVisitas(){const l=matches().filter(a=>a.visita).sort((a,b)=>String(a.visita).localeCompare(String(b.visita)));
- const hoje=new Date(new Date().toDateString());const prox=l.filter(a=>new Date(a.visita)>=hoje),pass=l.filter(a=>new Date(a.visita)<hoje).reverse();
- let h='<div class="cab"><div><h1>Visitas</h1><p>Sua agenda de visitas, em ordem.</p></div></div>';
- if(!l.length)return h+'<div class="vazio"><div class="luz"><svg class="i"><use href="#i-cal"/></svg></div><div>Nenhuma visita marcada. Abra um match e escolha a data.</div><a class="btn sol" href="#matches">Ver matches</a></div>';
- const grupo=(lista)=>{let dia='',s='';for(const a of lista){const d=new Date(a.visita).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  if(d!==dia){s+='<div class="dia">'+esc(d)+'</div>';dia=d}
-  s+='<button class="item" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+new Date(a.visita).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+esc(a.bairro)+'</b><small>'+esc(a.rua||'')+' · '+brl(total(a))+'/mês · '+esc(portal(a)[0])+'</small></div><span></span></button>'}return s};
- return h+'<div class="lista">'+grupo(prox)+(pass.length?'<div class="dia" style="margin-top:28px">Já visitados</div>'+grupo(pass):'')+'</div>'}
+function telaVisitas(){const l=ordenarInt(matches());
+ let h='<div class="cab"><div><h1>Interessados</h1><p>Toque num imóvel para marcar a visita e dar nota.</p></div></div>';
+ if(!l.length)return h+'<div class="vazio"><div class="luz"><svg class="i"><use href="#i-cor"/></svg></div><div>Nenhum interesse ainda.</div><a class="btn sol" href="#descobrir">Navegar pelos imóveis</a></div>';
+ return h+'<div class="lista">'+l.map(a=>{const g=geral(a);const passou=a.visita&&new Date(a.visita).getTime()<Date.now();
+  return'<div class="item int" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+(a.rua?esc(a.rua)+' · ':'')+esc(portal(a)[0])+'</small></div>'+
+  '<div class="meta"><span class="tagv'+(a.visita?'':' sem')+(passou?' passou':'')+'"><svg class="i"><use href="#i-cal"/></svg>'+(a.visita?esc(quando(a.visita)):'Marcar visita')+'</span>'+
+  '<span class="nota-l'+(g==null?' sem':'')+'" style="'+(g!=null?'background:'+corNota(g):'')+'" title="Nota do apartamento">'+(g==null?'sem nota':g.toLocaleString('pt-BR',{minimumFractionDigits:1}))+'</span></div>'+
+  '<button class="btn min" data-desmatch="'+esc(a.id)+'">Desfazer match</button></div>'}).join('')+'</div>'}
+function corNota(v){const t=Math.max(0,Math.min(10,v))/10;const a=t<.5?[248,140,120]:[255,220,110],b=t<.5?[255,220,110]:[120,200,140],k=t<.5?t*2:(t-.5)*2;
+ return'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',')+')'}
 function telaRecuperar(){const l=Object.values(S.imoveis).filter(a=>a.status==='nao').sort((a,b)=>String(b.decidido).localeCompare(String(a.decidido)));
  let h='<div class="cab"><div><h1>Recuperar</h1><p>Passou um imóvel sem querer? Traga de volta.</p></div></div>';
  if(!l.length)return h+'<div class="vazio"><div>Nada por aqui.</div></div>';
@@ -427,62 +493,124 @@ function abrirDet(id){const a=S.imoveis[id];if(!a)return;const[pn,pc]=portal(a);
  (a.status==='match'?'<label class="campo">Visita<input type="datetime-local" data-campo="visita" value="'+esc(a.visita||'')+'"></label>'+
   '<div class="notas"><div class="rot" style="font-size:15px">Suas notas <b id="g-nota" style="font-size:20px">'+(geral(a)??'–')+'</b></div>'+NOTAS.map(n=>{const v=(a.notas||{})[n];return'<label>'+n+'<input type="range" min="0" max="10" step="1" data-nota="'+n+'" value="'+(v??5)+'"><output>'+(v??'–')+'</output></label>'}).join('')+'</div>'+
   '<label class="campo">Observação<input type="text" data-campo="obs" value="'+esc(a.obs||'')+'" placeholder="Ex.: aceita pet? sol da manhã?"></label>'+
-  '<div class="fila-btn"><button class="btn min" data-mover="nao">Remover dos matches</button></div>'
-  :'<div class="fila-btn"><button class="btn sol" data-mover="match"><svg class="i"><use href="#i-cor"/></svg>Dar match</button>'+(a.status==='nao'?'<button class="btn" data-mover="fila">Voltar para a fila</button>':'<button class="btn" data-mover="nao">Passar</button>')+'</div>')+
+  '<div class="fila-btn"><button class="btn min" data-mover="fila">Desfazer match</button></div>'
+  :'<div class="fila-btn"><button class="btn sol" data-mover="match"><svg class="i"><use href="#i-cor"/></svg>Tenho interesse</button>'+(a.status==='nao'?'<button class="btn" data-mover="fila">Voltar para a fila</button>':'<button class="btn" data-mover="nao">Passar</button>')+'</div>')+
  '</div>';d.dataset.id=id;d.showModal()}
 $('#d-det').addEventListener('input',e=>{const a=S.imoveis[$('#d-det').dataset.id];if(!a)return;const t=e.target;
  if(t.dataset.nota){a.notas=a.notas||{};a.notas[t.dataset.nota]=+t.value;t.nextElementSibling.textContent=t.value;$('#g-nota').textContent=geral(a);salvar()}
- if(t.dataset.campo){a[t.dataset.campo]=t.value;salvar()}});
+ if(t.dataset.campo){a[t.dataset.campo]=t.value;salvar()}
+ if(aba()==='visitas'&&!t.matches('input[type=text]')){clearTimeout(tReord);tReord=setTimeout(()=>{const y=scrollY;$('#tela').innerHTML=telaVisitas();scrollTo(0,y)},250)}});
+let tReord=0;
 $('#d-det').addEventListener('click',e=>{const d=$('#d-det');if(e.target===d||e.target.closest('[data-fecha]'))return d.close();
- const m=e.target.closest('[data-mover]');if(m){const a=S.imoveis[d.dataset.id];a.status=m.dataset.mover;a.decidido=agora();if(a.status==='fila'){a.ord=0;delete a.velho}salvar();d.close();toast(a.status==='match'?'Salvo nos matches':a.status==='nao'?'Movido para Recuperar':'De volta à fila')}});
+ const m=e.target.closest('[data-mover]');if(m){const a=S.imoveis[d.dataset.id];a.status=m.dataset.mover;a.decidido=agora();if(a.status==='fila'){a.ord=0;delete a.velho}salvar();d.close();toast(a.status==='match'?'Salvo em Interessados':a.status==='nao'?'Movido para Recuperar':'De volta para Navegar')}});
 $('#d-det').addEventListener('close',()=>render());
+$('#d-termos').addEventListener('click',e=>{if(e.target.id==='d-termos'||e.target.closest('[data-fecha-d]'))$('#d-termos').close()});
+$('#d-nova').addEventListener('cancel',e=>e.preventDefault());
 
 /* ---- conta ---- */
-function telaConta(){const d=$('#d-conta');
- if(!sb){d.innerHTML='<div class="conta"><h2>Contas em breve</h2><p style="margin:0;color:var(--mut)">Por enquanto seus matches ficam salvos neste navegador.</p><button class="btn" data-fecha>Ok</button></div>'}
- else if(user){d.innerHTML='<div class="conta"><h2>Sua conta</h2><p style="margin:0;color:var(--mut)">'+esc(user.email)+'<br>Seus critérios, matches e visitas ficam salvos em qualquer aparelho.</p><div class="fila-btn"><button class="btn" id="sair">Sair</button><button class="btn sol" data-fecha>Fechar</button></div></div>'}
- else{d.innerHTML='<form class="conta" id="f-conta"><h2 id="c-tit">Entrar</h2><p style="margin:0;color:var(--mut)">Salve seus matches e visitas em qualquer aparelho.</p>'+
-  '<label class="campo">E-mail<input type="email" name="email" required autocomplete="email"></label><label class="campo">Senha<input type="password" name="senha" required minlength="6" autocomplete="current-password"></label>'+
-  '<div class="erro" id="c-erro"></div><button class="btn pri" id="c-ok">Entrar</button><button type="button" class="btn" id="c-troca">Criar conta</button><button type="button" class="btn min" data-fecha style="border:0">Agora não</button></form>'}
- d.showModal()}
-$('#d-conta').addEventListener('click',async e=>{const d=$('#d-conta');if(e.target===d||e.target.closest('[data-fecha]'))return d.close();
- if(e.target.id==='c-troca'){const criar=$('#c-ok').textContent==='Entrar';$('#c-ok').textContent=criar?'Criar conta':'Entrar';$('#c-tit').textContent=criar?'Criar conta':'Entrar';e.target.textContent=criar?'Já tenho conta':'Criar conta'}
- if(e.target.id==='sair'){await sb.auth.signOut();user=null;d.close();marcaConta();toast('Você saiu da conta')}});
-$('#d-conta').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const criar=$('#c-ok').textContent!=='Entrar';$('#c-erro').textContent='';$('#c-ok').disabled=true;
- try{const r=criar?await sb.auth.signUp({email:f.email.value,password:f.senha.value}):await sb.auth.signInWithPassword({email:f.email.value,password:f.senha.value});
-  if(r.error)throw r.error;if(!r.data.session){$('#c-erro').textContent='Confirme o e-mail que enviamos e depois entre.';return}
-  await aoEntrar(r.data.session.user);$('#d-conta').close();toast(criar?'Conta criada!':'Bem-vindo de volta!')}
- catch(err){$('#c-erro').textContent=/invalid/i.test(err.message)?'E-mail ou senha incorretos.':/registered/i.test(err.message)?'Esse e-mail já tem conta. Entre.':err.message}
- finally{$('#c-ok').disabled=false}});
+const TERMOS_VERSAO='2026-12-11';
+let modoConta='entrar',msgConta='';
+const nomeU=()=>(user&&user.user_metadata)||{};
+const apelido=()=>nomeU().apelido||(nomeU().nome||'').split(' ')[0]||'';
+function telaConta(){
+ if(!sb)return'<div class="cab"><div><h1>Minha conta</h1><p>As contas estão temporariamente indisponíveis. Seus dados ficam salvos neste navegador.</p></div></div>';
+ if(user){const m=nomeU();
+  return'<div class="conta-tela"><div class="cab"><div><h1>Olá, '+esc(apelido()||'você')+'</h1><p>Seus critérios, interesses e visitas ficam salvos na sua conta.</p></div></div>'+
+  '<form class="painel" id="f-perfil"><h2>Informações pessoais</h2>'+
+  '<label class="campo">Nome completo<input name="nome" required value="'+esc(m.nome||'')+'" autocomplete="name"></label>'+
+  '<label class="campo">Como prefere ser chamado<input name="apelido" required value="'+esc(m.apelido||'')+'" autocomplete="nickname"></label>'+
+  '<label class="campo">E-mail<input value="'+esc(user.email)+'" disabled></label>'+
+  '<div class="fila-btn"><button class="btn sol">Salvar alterações</button></div></form>'+
+  '<div class="painel"><h2>Senha</h2><p class="sub">Por segurança, a troca é confirmada por e-mail: enviamos um link para '+esc(user.email)+' e, ao abrir, você escolhe a nova senha.</p>'+
+  '<div class="fila-btn"><button class="btn" id="b-trocar-senha">Alterar senha</button></div></div>'+
+  '<div class="painel"><h2>Sessão e dados</h2><div class="fila-btn"><button class="btn" id="b-sair"><svg class="i"><use href="#i-sair"/></svg>Sair da conta</button><button class="btn" id="b-apagar">Apagar meus dados</button></div>'+
+  '<p class="sub"><a href="#" id="ver-termos">Termos de Uso e Política de Privacidade</a></p></div>'+
+  '<div class="erro" id="c-msg" role="status">'+esc(msgConta)+'</div></div>'}
+ const criar=modoConta==='criar';
+ return'<div class="conta-tela"><div class="cab"><div><h1>'+(criar?'Criar conta':'Entrar')+'</h1><p>'+(criar?'Salve seus interesses e visitas em qualquer aparelho.':'Bem-vindo de volta.')+'</p></div></div>'+
+ '<form class="painel" id="f-conta" novalidate>'+
+ (criar?'<label class="campo">Nome completo<input name="nome" required autocomplete="name"></label><label class="campo">Como prefere ser chamado<input name="apelido" required autocomplete="nickname" placeholder="Ex.: Vini"></label>':'')+
+ '<label class="campo">E-mail<input type="email" name="email" required autocomplete="email"></label>'+
+ '<label class="campo">Senha<input type="password" name="senha" required minlength="6" autocomplete="'+(criar?'new-password':'current-password')+'"></label>'+
+ (criar?'<label class="campo">Confirme a senha<input type="password" name="senha2" required minlength="6" autocomplete="new-password"></label>'+
+  '<label class="aceite"><input type="checkbox" name="termos"> <span>Li e aceito os <a href="#" id="ver-termos">Termos de Uso e a Política de Privacidade</a>.</span></label>':'')+
+ '<div class="erro" id="c-msg" role="status">'+esc(msgConta)+'</div>'+
+ '<button class="btn pri" id="c-ok"'+(criar?' disabled':'')+'>'+(criar?'Criar conta':'Entrar')+'</button>'+
+ (criar?'':'<button type="button" class="btn min" id="b-esqueci" style="border:0">Esqueci minha senha</button>')+
+ '<button type="button" class="btn" id="c-troca">'+(criar?'Já tenho conta':'Criar conta')+'</button></form></div>'}
+function validaCriar(){const f=$('#f-conta');if(!f||modoConta!=='criar')return;const msg=[];
+ if(f.senha2.value&&f.senha.value!==f.senha2.value)msg.push('As senhas não são iguais.');
+ else if(f.senha.value&&f.senha.value.length<6)msg.push('A senha precisa ter pelo menos 6 caracteres.');
+ $('#c-msg').textContent=msg.join(' ');
+ $('#c-ok').disabled=!(f.nome.value.trim()&&f.apelido.value.trim()&&/\S+@\S+\.\S+/.test(f.email.value)&&f.senha.value.length>=6&&f.senha.value===f.senha2.value&&f.termos.checked)}
+const urlSite=()=>location.origin+location.pathname;
+async function enviarConta(f){const criar=modoConta==='criar';const ok=$('#c-ok');ok.disabled=true;msgConta='';$('#c-msg').textContent='';
+ try{let r;
+  if(criar){if(f.senha.value!==f.senha2.value)throw new Error('As senhas não são iguais.');if(!f.termos.checked)throw new Error('Aceite os termos para criar a conta.');
+   r=await sb.auth.signUp({email:f.email.value.trim(),password:f.senha.value,options:{emailRedirectTo:urlSite(),data:{nome:f.nome.value.trim(),apelido:f.apelido.value.trim(),termos_versao:TERMOS_VERSAO,termos_aceitos_em:agora()}}})}
+  else r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.senha.value});
+  if(r.error)throw r.error;
+  if(!r.data.session){msgConta='Enviamos um e-mail de confirmação. Abra o link e depois entre.';render();return}
+  await aoEntrar(r.data.session.user);location.hash='#'+(prevAba||'descobrir');toast(criar?'Conta criada! Bem-vindo, '+apelido()+'.':'Olá de novo, '+apelido()+'!')}
+ catch(err){const m=String(err.message||err);$('#c-msg').textContent=/invalid login|invalid credentials/i.test(m)?'E-mail ou senha incorretos.':/registered|already/i.test(m)?'Esse e-mail já tem conta. Entre.':/rate|seconds/i.test(m)?'Muitas tentativas. Espere um pouco e tente de novo.':m;ok.disabled=false}}
 async function aoEntrar(u){user=u;marcaConta();
  try{const{data}=await sb.from('perfis').select('estado').eq('user_id',u.id).maybeSingle();const r=data&&data.estado;
   if(r){for(const[k,v]of Object.entries(r.imoveis||{})){const l=S.imoveis[k];if(!l||l.status==='fila'||String(v.decidido)>String(l.decidido))S.imoveis[k]=v}
    if(r.criterios&&!S.criterios)S.criterios=r.criterios;S.historico=[...(S.historico||[]),...(r.historico||[])].slice(0,8)}
   salvar();await sincronizar();render()}catch(e){}}
-function marcaConta(){$('#conta-t').textContent=user?'Minha conta':'Entrar'}
+function marcaConta(){const ap=apelido();$('#av').textContent=user?(ap||user.email)[0].toUpperCase():'?';
+ $('#perfil-nome').textContent=user?(ap||user.email):'Entrar';$('#perfil-sub').textContent=user?'Minha conta':'Crie sua conta'}
+document.addEventListener('submit',async e=>{const f=e.target;
+ if(f.id==='f-conta'){e.preventDefault();return enviarConta(f)}
+ if(f.id==='f-perfil'){e.preventDefault();const r=await sb.auth.updateUser({data:{nome:f.nome.value.trim(),apelido:f.apelido.value.trim()}});
+  if(r.error){$('#c-msg').textContent=r.error.message;return}user=r.data.user;marcaConta();render();toast('Dados atualizados')}
+ if(f.id==='f-nova'){e.preventDefault();const m=$('#n-msg');if(f.s1.value.length<6)return m.textContent='A senha precisa ter pelo menos 6 caracteres.';if(f.s1.value!==f.s2.value)return m.textContent='As senhas não são iguais.';
+  const r=await sb.auth.updateUser({password:f.s1.value});if(r.error)return m.textContent=r.error.message;$('#d-nova').close();toast('Senha alterada com sucesso')}});
+document.addEventListener('input',e=>{if(e.target.closest('#f-conta'))validaCriar()});
+document.addEventListener('change',e=>{if(e.target.closest('#f-conta'))validaCriar()});
+async function cliqueConta(t){
+ if(t.id==='c-troca'){modoConta=modoConta==='criar'?'entrar':'criar';msgConta='';render();return true}
+ if(t.id==='ver-termos'){$('#d-termos').showModal();return true}
+ if(t.id==='b-sair'){await sb.auth.signOut();user=null;marcaConta();msgConta='';render();toast('Você saiu da conta');return true}
+ if(t.id==='b-esqueci'){const em=$('#f-conta').email.value.trim();if(!/\S+@\S+\.\S+/.test(em)){$('#c-msg').textContent='Digite seu e-mail acima e toque de novo.';return true}
+  const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:urlSite()});$('#c-msg').textContent=r.error?(/rate|seconds/i.test(r.error.message)?'Muitos pedidos. Espere um pouco e tente de novo.':r.error.message):'Se o e-mail tiver conta, enviamos um link para criar uma nova senha.';return true}
+ if(t.id==='b-trocar-senha'){t.disabled=true;const r=await sb.auth.resetPasswordForEmail(user.email,{redirectTo:urlSite()});
+  $('#c-msg').textContent=r.error?(/rate|seconds/i.test(r.error.message)?'Muitos pedidos. Espere alguns minutos e tente de novo.':r.error.message):'Pronto! Abra o link que enviamos para '+user.email+' para escolher a nova senha.';t.disabled=false;return true}
+ if(t.id==='b-apagar'){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Toque de novo para confirmar';return true}
+  try{await sb.from('perfis').delete().eq('user_id',user.id)}catch(e){}S=novo();salvar();await sb.auth.signOut();user=null;marcaConta();location.hash='#criterios';toast('Seus dados foram apagados');return true}
+ return false}
 
 /* ================= render e eventos ================= */
 function render(suave){contadores();const a=aba();
- if(a==='conta'){history.replaceState(null,'','#'+(prevAba||'descobrir'));telaConta();return render()}
  if(suave&&a==='descobrir'&&document.querySelector('.carta.topo.arrasta'))return;
  if(a!=='criterios')rascunho=null;
- $('#tela').innerHTML={descobrir:telaDescobrir,matches:telaMatches,visitas:telaVisitas,recuperar:telaRecuperar,criterios:telaCriterios}[a]();
+ $('#tela').innerHTML={itens:telaItens,descobrir:telaDescobrir,visitas:telaVisitas,recuperar:telaRecuperar,criterios:telaCriterios,conta:telaConta}[a]();
  if(a==='descobrir')ligarGestos()}
 let prevAba='descobrir';
-window.addEventListener('hashchange',()=>{if(aba()!=='conta'&&aba()!=='criterios')prevAba=aba();render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(/access_token|type=recovery|error_description/.test(location.hash))return;if(aba()!=='conta'&&aba()!=='criterios')prevAba=aba();$('#app').classList.remove('aberto');render();window.scrollTo(0,0)});
+/* menu lateral */
+try{if(localStorage.getItem('aa-menu')==='mini')$('#app').classList.add('recolhido')}catch(e){}
+$('#b-recolhe').onclick=()=>{if(matchMedia('(max-width:820px)').matches)return $('#app').classList.remove('aberto');
+ const m=$('#app').classList.toggle('recolhido');try{localStorage.setItem('aa-menu',m?'mini':'')}catch(e){}};
+$('#b-menu').onclick=()=>$('#app').classList.add('aberto');
+$('#veu').onclick=()=>$('#app').classList.remove('aberto');
 
 let tToast=0;
 function toast(t,des){$('#toast-t').textContent=t;const b=$('#toast-b');b.hidden=!des;b.onclick=()=>{des();$('#toast').classList.remove('on')};
  $('#toast').classList.add('on');clearTimeout(tToast);tToast=setTimeout(()=>$('#toast').classList.remove('on'),3500)}
 
-document.addEventListener('click',e=>{const t=e.target.closest('button,[data-det]');if(!t||t.closest('dialog'))return;
+document.addEventListener('click',async e=>{const t=e.target.closest('button,a[id],[data-det]');if(!t||t.closest('dialog'))return;
+ if(t.id==='ver-termos')e.preventDefault();
+ if(aba()==='conta'&&await cliqueConta(t))return;
+ if(t.dataset.desmatch){e.stopPropagation();const a=S.imoveis[t.dataset.desmatch];const antes=a.status;a.status='fila';a.ord=0;delete a.velho;salvar();render();return toast('Match desfeito: voltou para Navegar',()=>{a.status=antes;salvar();render()})}
+ if(t.dataset.passa){const a=S.imoveis[t.dataset.passa];a.status='nao';a.decidido=agora();salvar();render();return toast('Movido para Recuperar',()=>{a.status='fila';salvar();render()})}
+ if(t.dataset.ordi){ordemI=t.dataset.ordi;return render()}
  if(t.id==='b-sim'||t.id==='b-nao'){const top=fila()[0];if(top)decidir(top.id,t.id==='b-sim'?'match':'nao',true);return}
  if(t.id==='b-volta')return desfazer();
  if(t.id==='de-novo')return buscar();
+ if(t.dataset.rec){const a=S.imoveis[t.dataset.rec];a.status='fila';a.ord=0;delete a.velho;salvar();render();return toast('De volta para Navegar')}
+ if(t.dataset.quero){const a=S.imoveis[t.dataset.quero];a.status='match';a.decidido=agora();salvar();render();return toast('Salvo em Interessados')}
  if(t.dataset.det)return abrirDet(t.dataset.det);
- if(t.dataset.ord){ordemM=t.dataset.ord;return render()}
- if(t.dataset.rec){const a=S.imoveis[t.dataset.rec];a.status='fila';a.ord=0;delete a.velho;salvar();render();return toast('De volta à fila de Descobrir')}
- if(t.dataset.quero){const a=S.imoveis[t.dataset.quero];a.status='match';a.decidido=agora();salvar();render();return toast('Salvo nos matches')}
  // critérios
  const c=rascunho;if(!c)return;
  if(t.dataset.tira){c.locais=c.locais.filter(i=>i!==t.dataset.tira);return render()}
@@ -506,8 +634,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Backspace')desfazer()});
 
 /* ================= início ================= */
+const voltaEmail=/access_token|type=recovery|error_description/.test(location.hash);
 if(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){user=ses&&ses.user;marcaConta();$('#d-nova').showModal()}
+  if(voltaEmail&&/access_token|type=recovery/.test(location.hash))history.replaceState(null,'',location.pathname+(ev==='PASSWORD_RECOVERY'?'#conta':'#descobrir'));});
  sb.auth.getSession().then(({data})=>{if(data&&data.session)aoEntrar(data.session.user)})}catch(e){sb=null}}
+if(voltaEmail&&/error_description/.test(location.hash)){history.replaceState(null,'',location.pathname+'#conta');setTimeout(()=>toast('O link expirou ou já foi usado. Peça um novo.'),300)}
 if(!S.criterios&&!location.hash)location.hash='#criterios';
 render();marcaEstado();
 acordar().then(ok=>{if(ok&&S.criterios&&(!fila().length||Date.now()-S.ultimaBusca>3*3600e3))buscar()});
