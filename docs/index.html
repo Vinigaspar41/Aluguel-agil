@@ -638,7 +638,8 @@ const voltaEmail=/access_token|type=recovery|error_description/.test(location.ha
 if(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){user=ses&&ses.user;marcaConta();$('#d-nova').showModal()}
   if(voltaEmail&&/access_token|type=recovery/.test(location.hash))history.replaceState(null,'',location.pathname+(ev==='PASSWORD_RECOVERY'?'#conta':'#descobrir'));});
- sb.auth.getSession().then(({data})=>{if(data&&data.session)aoEntrar(data.session.user)})}catch(e){sb=null}}
+ sb.auth.getSession().then(async({data})=>{if(!data||!data.session)return;
+  const r=await sb.auth.getUser();if(r.data&&r.data.user)aoEntrar(r.data.user);else{await sb.auth.signOut();user=null;marcaConta()}})}catch(e){sb=null}}
 if(voltaEmail&&/error_description/.test(location.hash)){history.replaceState(null,'',location.pathname+'#conta');setTimeout(()=>toast('O link expirou ou já foi usado. Peça um novo.'),300)}
 if(!S.criterios&&!location.hash)location.hash='#criterios';
 render();marcaEstado();
