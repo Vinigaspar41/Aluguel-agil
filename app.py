@@ -129,7 +129,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         caminho = self.path.split("?")[0]
         if caminho == "/api/status":
-            return self._json(200, {"ok": True, "motor": P.Http().motor, "locais": P.catalogo(),
+            return self._json(200, {"ok": True, "motor": P.Http().motor, "versao": 2,
                                     "fontes": {f: P.NOMES_FONTES[f] for f in ATIVAS}})
         if caminho.startswith("/api/busca/"):
             job = _jobs.get(caminho.rsplit("/", 1)[-1])
@@ -144,6 +144,15 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, {k: job[k] for k in ("status", "feitos", "total", "resumo", "erros",
                                                         "descartes")} | {"anuncios": job["anuncios"],
                                                                          "n": len(job["anuncios"]), "desde": desde})
+        if caminho == "/api/locais":
+            from urllib.parse import parse_qs, urlparse
+            q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0].strip()
+            if len(q) < 2:
+                return self._json(200, {"locais": []})
+            try:
+                return self._json(200, {"locais": P.buscar_locais(P.Http(), q[:80])})
+            except Exception as ex:
+                return self._json(502, {"erro": f"não consegui buscar locais agora ({str(ex)[:100]})"})
         if caminho == "/api/diagnostico":
             lid = "flamengo"
             if "local=" in self.path:
@@ -152,14 +161,20 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        if self.path.split("?")[0] != "/api/buscar":
+        rota = self.path.split("?")[0]
+        if rota not in ("/api/buscar", "/api/relacionados"):
             return self._json(404, {"erro": "não encontrado"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             p = json.loads(self.rfile.read(n) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._json(400, {"erro": "pedido inválido"})
-        locais = [l for l in (P.local_por_id(str(i)) for i in (p.get("locais") or [])[:8]) if l]
+        if rota == "/api/relacionados":
+            try:
+                return self._json(200, {"locais": P.relacionados(P.Http(), p.get("local") or {})})
+            except Exception as ex:
+                return self._json(200, {"locais": [], "erro": str(ex)[:100]})
+        locais = [l for l in (P.local_de_dict(i) for i in (p.get("locais") or [])[:8]) if l]
         if not locais:
             return self._json(400, {"erro": "escolha pelo menos um local"})
         filtros = {"max_preco": float(p.get("max_preco") or 4500), "area_min": float(p.get("area_min") or 30),
@@ -176,6 +191,11 @@ class Handler(SimpleHTTPRequestHandler):
 def diagnostico(lid: str = "flamengo") -> dict:
     """Uma consulta curta em cada portal (1 página) para ver se o servidor é bloqueado."""
     loc = P.local_por_id(lid) or P.local_por_id("flamengo")
+    if "|" in lid:  # teste de outra cidade: tipo|cidade|uf|estado|zona|bairro|locationId|lat|lon
+        t, c, uf, est, zn, b, li, la, lo = (lid.split("|") + [""] * 9)[:9]
+        from urllib.parse import unquote
+        loc = P.local_de_dict({"tipo": t, "cidade": unquote(c), "uf": uf, "estado": unquote(est), "zona": unquote(zn),
+                               "bairro": unquote(b), "locationId": unquote(li), "lat": la, "lon": lo}) or loc
     filtros = {"max_preco": 6000, "area_min": 20}
     out = {"motor": P.Http().motor, "local": loc.nome}
     for f in P.FONTES:
