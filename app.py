@@ -144,15 +144,6 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, {k: job[k] for k in ("status", "feitos", "total", "resumo", "erros",
                                                         "descartes")} | {"anuncios": job["anuncios"],
                                                                          "n": len(job["anuncios"]), "desde": desde})
-        if caminho == "/api/locais":
-            from urllib.parse import parse_qs, urlparse
-            q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0].strip()
-            if len(q) < 2:
-                return self._json(200, {"locais": []})
-            try:
-                return self._json(200, {"locais": P.buscar_locais(P.Http(), q[:80])})
-            except Exception as ex:
-                return self._json(502, {"erro": f"não consegui buscar locais agora ({str(ex)[:100]})"})
         if caminho == "/api/diagnostico":
             lid = "flamengo"
             if "local=" in self.path:
@@ -162,18 +153,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         rota = self.path.split("?")[0]
-        if rota not in ("/api/buscar", "/api/relacionados"):
+        if rota != "/api/buscar":
             return self._json(404, {"erro": "não encontrado"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
             p = json.loads(self.rfile.read(n) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._json(400, {"erro": "pedido inválido"})
-        if rota == "/api/relacionados":
-            try:
-                return self._json(200, {"locais": P.relacionados(P.Http(), p.get("local") or {})})
-            except Exception as ex:
-                return self._json(200, {"locais": [], "erro": str(ex)[:100]})
         locais = [l for l in (P.local_de_dict(i) for i in (p.get("locais") or [])[:8]) if l]
         if not locais:
             return self._json(400, {"erro": "escolha pelo menos um local"})

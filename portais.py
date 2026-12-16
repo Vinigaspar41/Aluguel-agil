@@ -174,8 +174,28 @@ def local_por_id(lid: str) -> Optional[Local]:
     return None
 
 
+UF = {"Acre": "AC", "Alagoas": "AL", "Amapá": "AP", "Amazonas": "AM", "Bahia": "BA", "Ceará": "CE",
+      "Distrito Federal": "DF", "Espírito Santo": "ES", "Goiás": "GO", "Maranhão": "MA", "Mato Grosso": "MT",
+      "Mato Grosso do Sul": "MS", "Minas Gerais": "MG", "Pará": "PA", "Paraíba": "PB", "Paraná": "PR",
+      "Pernambuco": "PE", "Piauí": "PI", "Rio de Janeiro": "RJ", "Rio Grande do Norte": "RN",
+      "Rio Grande do Sul": "RS", "Rondônia": "RO", "Roraima": "RR", "Santa Catarina": "SC", "São Paulo": "SP",
+      "Sergipe": "SE", "Tocantins": "TO"}
+ESTADO_DA_UF = {v: k for k, v in UF.items()}
+# cidades em que os portais dividem os bairros por zona
+ZONAS_DA_CIDADE = {
+    ("RJ", "rio de janeiro"): ["Zona Sul", "Centro", "Zona Norte", "Zona Oeste"],
+    ("SP", "sao paulo"): ["Zona Sul", "Zona Oeste", "Centro", "Zona Norte", "Zona Leste"],
+}
+NOMES_ALTERNATIVOS_ZONA = {"Centro": ["Zona Central"]}
+
+
+def sem_acento(t: str) -> str:
+    t = unicodedata.normalize("NFKD", str(t or ""))
+    return "".join(c for c in t if not unicodedata.combining(c)).strip()
+
+
 def local_de_dict(d) -> Optional[Local]:
-    """Local escolhido no site (vem do autocompletar do portal)."""
+    """Local escolhido no site (cidade, região ou bairro de qualquer lugar do Brasil)."""
     if isinstance(d, str):
         return local_por_id(d)
     if not isinstance(d, dict):
@@ -183,211 +203,43 @@ def local_de_dict(d) -> Optional[Local]:
     if d.get("antigo"):
         return local_por_id(str(d["antigo"]))
     tipo = d.get("tipo") if d.get("tipo") in ("bairro", "zona", "cidade") else "cidade"
-    cidade, uf = str(d.get("cidade") or "").strip(), str(d.get("uf") or "").strip().upper()
-    if not cidade:
+    cidade = str(d.get("cidade") or "").strip()
+    estado = str(d.get("estado") or "").strip()
+    uf = str(d.get("uf") or UF.get(estado, "")).strip().upper()
+    estado = estado or ESTADO_DA_UF.get(uf, "")
+    if not cidade or not uf:
         return None
+
     def coord(v):
         try:
             return float(v) if v not in (None, "") else None
         except (TypeError, ValueError):
             return None
     lat, lon = coord(d.get("lat")), coord(d.get("lon"))
-    zona_nome, bairro = str(d.get("zona") or ""), str(d.get("bairro") or "")
+    zona_nome, bairro = str(d.get("zona") or "").strip(), str(d.get("bairro") or "").strip()
     zid = None
     if norm(cidade) == "rio de janeiro":
-        zid = next((k for k, v in ZONAS.items() if norm(v["zap"]) == norm(zona_nome)), None)
         cat = BAIRROS.get(slug(bairro))
         if cat:
-            zid = zid or cat["zona"]
+            zid = cat["zona"]
+            zona_nome = zona_nome or ZONAS[zid]["zap"]
             lat, lon = lat or cat["lat"], lon or cat["lon"]
+        zid = zid or next((k for k, v in ZONAS.items() if norm(v["zap"]) == norm(zona_nome)), None)
     if lat is None or lon is None:
         return None
-    loc_id = str(d.get("locationId") or d.get("id") or "")
-    nome = bairro if tipo == "bairro" else (zona_nome if tipo == "zona" else cidade)
-    return Local(loc_id or f"{uf}>{cidade}>{zona_nome}>{bairro}", tipo, nome, zid, lat, lon, _caixa(lat, lon, tipo),
-                 cidade=cidade, uf=uf, estado=str(d.get("estado") or ""), zona_nome=zona_nome, bairro=bairro,
-                 location_id=loc_id)
-
-
-# ----------------------------------------------------------------------------
-# Autocompletar de locais (o mesmo que o ZAP usa na busca) e sugestões
-# ----------------------------------------------------------------------------
-LOC_API = "https://glue-api.zapimoveis.com.br/v3/locations"
-_cache_loc: dict = {}
-
-
-def _loc_api(http, q: str, tamanho: int = 20) -> dict:
-    chave = (norm(q), tamanho)
-    hit = _cache_loc.get(chave)
-    if hit and time.time() - hit[0] < 86400:
-        return hit[1]
-    r = http.req("GET", LOC_API, params={"portal": "ZAP", "fields": "neighborhood,city,zone", "size": tamanho, "q": q},
-                 headers={"Accept": "application/json"}, timeout=12)
-    data = r.json()
-    if len(_cache_loc) > 3000:
-        _cache_loc.clear()
-    _cache_loc[chave] = (time.time(), data)
-    return data
-
-
-def _para_local(tipo: str, a: dict) -> Optional[dict]:
-    pt = a.get("point") or {}
-    if not a.get("city") or not a.get("locationId") or not pt.get("lat"):
-        return None
-    cidade, uf, zona, bairro = a["city"], a.get("stateAcronym") or "", a.get("zone") or "", a.get("neighborhood") or ""
-    t = {"neighborhood": "bairro", "zone": "zona", "city": "cidade"}[tipo]
-    nome = {"bairro": bairro, "zona": zona, "cidade": cidade}[t]
-    if not nome:
-        return None
-    sub = {"bairro": f"{zona + ' · ' if zona else ''}{cidade}, {uf}", "zona": f"Região · {cidade}, {uf}",
-           "cidade": f"Cidade · {a.get('state') or uf}"}[t]
-    return {"id": a["locationId"], "locationId": a["locationId"], "tipo": t, "nome": nome, "sub": sub,
-            "cidade": cidade, "uf": uf, "estado": a.get("state") or "", "zona": zona, "bairro": bairro,
-            "lat": round(pt["lat"], 6), "lon": round(pt["lon"], 6)}
-
-
-def buscar_locais(http, q: str, limite: int = 10) -> list[dict]:
-    data = _loc_api(http, q)
-    vistos, out = set(), []
-    for tipo in ("city", "zone", "neighborhood"):
-        for l in ((data.get(tipo) or {}).get("result") or {}).get("locations") or []:
-            item = _para_local(tipo, l.get("address") or {})
-            if item and item["id"] not in vistos:
-                vistos.add(item["id"])
-                out.append(item)
-    # cidades e regiões primeiro, mas sem esconder um bairro que bate exatamente com o texto
-    exato = [x for x in out if norm(x["nome"]) == norm(q)]
-    resto = [x for x in out if x not in exato]
-    return (exato + resto)[:limite]
-
-
-def _dist(a, b) -> float:
-    return ((a["lat"] - b["lat"]) ** 2 + ((a["lon"] - b["lon"]) * 0.92) ** 2) ** 0.5
-
-
-def relacionados(http, d: dict, limite: int = 8) -> list[dict]:
-    """Sugestões a partir de um local escolhido: bairros vizinhos, a região e a cidade inteira."""
-    if not isinstance(d, dict) or not d.get("cidade"):
-        return []
-    cidade, uf, zona = d["cidade"], d.get("uf", ""), d.get("zona") or ""
-    prefixo_cidade = "BR>" + str(d.get("locationId", "")).split("BR>", 1)[-1].split(">")[0] if d.get("locationId") else ""
-    sug, vistos = [], {d.get("id")}
-
-    def poe(x):
-        if x and x["id"] not in vistos and norm(x["cidade"]) == norm(cidade):
-            vistos.add(x["id"])
-            sug.append(x)
-
-    consulta = f"{zona} {cidade}" if (d.get("tipo") == "bairro" and zona) else cidade
-    try:
-        achados = buscar_locais(http, consulta, limite=40)
-    except Exception:
-        achados = []
-    vizinhos = [x for x in achados if x["tipo"] == "bairro" and norm(x["cidade"]) == norm(cidade)
-                and (not zona or d.get("tipo") != "bairro" or x["zona"] == zona or not x["zona"])]
-    if d.get("tipo") == "bairro":
-        vizinhos.sort(key=lambda x: _dist(x, d))
-    for x in vizinhos[:5]:
-        poe(x)
-    if d.get("tipo") == "bairro" and zona:
-        poe(next((x for x in achados if x["tipo"] == "zona" and x["zona"] == zona), None))
-    if d.get("tipo") != "cidade":
-        poe(next((x for x in achados if x["tipo"] == "cidade"), None) or next(
-            (x for x in buscar_locais(http, f"{cidade} {uf}", limite=10) if x["tipo"] == "cidade"), None))
+    base_id = f"BR>{sem_acento(estado)}>NULL>{sem_acento(cidade)}"
+    if tipo == "cidade":
+        loc_id, nome = base_id, cidade
+    elif tipo == "zona":
+        loc_id, nome = f"{base_id}>{zona_nome}", zona_nome
     else:
-        for x in achados:
-            if x["tipo"] == "zona":
-                poe(x)
-    return sug[:limite]
+        loc_id, nome = f"{base_id}>{zona_nome or 'Barrios'}>{sem_acento(bairro)}", bairro
+    return Local(loc_id, tipo, nome, zid, lat, lon, _caixa(lat, lon, tipo), cidade=cidade, uf=uf, estado=estado,
+                 zona_nome=zona_nome, bairro=bairro, location_id=loc_id)
 
 
-# ----------------------------------------------------------------------------
-# Anúncio
-# ----------------------------------------------------------------------------
-@dataclass
-class Anuncio:
-    fonte: str
-    id: str
-    bairro: str
-    endereco: str
-    area: Optional[float]
-    aluguel: Optional[float]
-    condominio: Optional[float] = None
-    iptu: Optional[float] = None
-    total_informado: Optional[float] = None
-    quartos: Optional[int] = None
-    banheiros: Optional[int] = None
-    vagas: Optional[int] = None
-    titulo: str = ""
-    link: str = ""
-    tipo: str = ""
-    municipio: str = ""
-    fotos: list = field(default_factory=list)
-    obs: str = ""
-    local_id: str = ""
-    outras_fontes: list = field(default_factory=list)  # [(fonte, link)]
-
-    @property
-    def total(self) -> Optional[float]:
-        if self.total_informado:
-            return self.total_informado
-        if self.aluguel is None:
-            return None
-        return self.aluguel + (self.condominio or 0) + (self.iptu or 0)
-
-    @property
-    def chave(self) -> str:
-        return f"{self.fonte}:{self.id}"
-
-    def para_dict(self) -> dict:
-        r = lambda v: round(v) if v else None  # noqa: E731
-        return {
-            "id": self.chave, "fonte": self.fonte, "portal": NOMES_FONTES.get(self.fonte, self.fonte),
-            "link": self.link, "bairro": self.bairro, "rua": self.endereco or "", "municipio": self.municipio,
-            "area": r(self.area), "quartos": self.quartos, "banheiros": self.banheiros, "vagas": self.vagas,
-            "aluguel": r(self.aluguel), "condominio": r(self.condominio), "iptu": r(self.iptu),
-            "total": r(self.total), "total_inclui_taxas": bool(self.total_informado),
-            "titulo": self.titulo, "tipo": self.tipo, "fotos": self.fotos[:12], "obs": self.obs,
-            "tambem_em": [{"fonte": f, "portal": NOMES_FONTES.get(f, f), "link": l} for f, l in self.outras_fontes],
-            "chave_imovel": [norm(self.bairro), round(self.area or 0), round((self.aluguel or 0) / 10)],
-            "local_id": self.local_id,
-        }
-
-
-# ----------------------------------------------------------------------------
-# HTTP
-# ----------------------------------------------------------------------------
-class Http:
-    def __init__(self):
-        try:
-            from curl_cffi import requests as creq
-            self.s = creq.Session(impersonate="chrome")
-            self.motor = "curl_cffi"
-        except ImportError:
-            import requests
-            self.s = requests.Session()
-            self.s.headers["User-Agent"] = UA
-            self.motor = "requests"
-        self.s.headers["Accept-Language"] = "pt-BR,pt;q=0.9,en;q=0.8"
-
-    def req(self, metodo, url, **kw):
-        kw.setdefault("timeout", 25)
-        r = self.s.request(metodo, url, **kw)
-        if r.status_code >= 400:
-            motivo = re.sub(r"\s+", " ", r.text or "")[:160]
-            raise RuntimeError(f"HTTP {r.status_code} — {motivo}")
-        return r
-
-
-# ----------------------------------------------------------------------------
-# ZAP e Viva Real (glue-api do Grupo OLX)
-# ----------------------------------------------------------------------------
-GLUE = {
-    "zap": ("https://glue-api.zapimoveis.com.br/v2/listings", ".zapimoveis.com.br", "https://www.zapimoveis.com.br"),
-    "vivareal": ("https://glue-api.vivareal.com/v2/listings", ".vivareal.com.br", "https://www.vivareal.com.br"),
-}
-TIPOS_OK_SLUG = re.compile(r"/imovel/aluguel-(apartamento|flat|cobertura)")
-TIPOS_OK_API = {"APARTMENT", "FLAT", "PENTHOUSE"}
+def zonas_de(loc: Local) -> list[str]:
+    return ZONAS_DA_CIDADE.get((loc.uf, norm(loc.cidade)), [])
 
 
 def _glue_local(loc: Local, sem_zona: bool = False) -> dict:
@@ -419,10 +271,41 @@ def fotos_glue(it: dict, l: dict) -> list:
 
 
 def buscar_glue(http: Http, loc: Local, f: dict, fonte: str, max_paginas: int, pausa: float) -> list[Anuncio]:
+    """Busca no ZAP/Viva Real. Se o portal não reconhecer o local exatamente, tenta variações e,
+    em último caso, busca a cidade inteira e fica só com os imóveis do bairro/região pedidos."""
+    from dataclasses import replace
     out = _buscar_glue(http, loc, f, fonte, max_paginas, pausa, False)
-    if not out and loc.tipo == "bairro":   # alguns bairros só respondem sem a zona
-        out = _buscar_glue(http, loc, f, fonte, max_paginas, pausa, True)
-    return out
+    if out or loc.tipo == "cidade":
+        return out
+    if loc.tipo == "zona":
+        for alt in NOMES_ALTERNATIVOS_ZONA.get(loc.zona_nome, []):
+            out = _buscar_glue(http, replace(loc, zona_nome=alt, location_id=loc.location_id.rsplit(">", 1)[0] + ">" + alt),
+                               f, fonte, max_paginas, pausa, False)
+            if out:
+                return out
+        if loc.zona and norm(loc.cidade) == "rio de janeiro":   # Rio: bairro a bairro do catálogo
+            for b in [k for k, v in BAIRROS.items() if v["zona"] == loc.zona][:6]:
+                try:
+                    out += _buscar_glue(http, replace(local_por_id(b), id=loc.id), f, fonte, 1, pausa, False)
+                except RuntimeError:
+                    pass
+        return out
+    # bairro: numa cidade com zonas e sem zona conhecida, tenta cada zona
+    if not loc.zona_nome:
+        for z in zonas_de(loc):
+            base = loc.location_id.split(">Barrios>")[0]
+            out = _buscar_glue(http, replace(loc, zona_nome=z, location_id=f"{base}>{z}>{sem_acento(loc.bairro)}"),
+                               f, fonte, max_paginas, pausa, False)
+            if out:
+                return out
+    out = _buscar_glue(http, loc, f, fonte, max_paginas, pausa, True)
+    if out:
+        return out
+    cidade = local_de_dict({"tipo": "cidade", "cidade": loc.cidade, "uf": loc.uf, "estado": loc.estado,
+                            "lat": loc.lat, "lon": loc.lon})
+    alvo = norm(loc.bairro or loc.nome)
+    return [replace(a, local_id=loc.id) for a in _buscar_glue(http, cidade, f, fonte, max_paginas + 2, pausa, False)
+            if alvo and (alvo in norm(a.bairro) or norm(a.bairro) in alvo)]
 
 
 def _buscar_glue(http, loc, f, fonte, max_paginas, pausa, sem_zona) -> list[Anuncio]:

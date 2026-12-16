@@ -152,6 +152,9 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .btn.sol{background:var(--sol);border-color:var(--sol);color:#1d1a14}
 .btn.min{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
 .recentes{display:flex;flex-wrap:wrap;gap:6px}
+.sugs{display:grid;gap:8px}.sugs>span{font-size:13px;color:var(--mut)}
+.sugs .chip{border-style:dashed}
+.sug-info{padding:12px;color:var(--mut);font-size:14px}
 .recentes button{border:0;background:var(--glow);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
 </style>
 
@@ -322,7 +325,10 @@ const LOCAIS=[{id:'rio',tipo:'cidade',nome:'Rio de Janeiro',sub:'cidade toda'},
  ...Object.entries(ZONAS).map(([id,nome])=>({id,tipo:'zona',nome,sub:'região'})),
  ...Object.entries(BAIRROS).flatMap(([z,l])=>l.map(n=>({id:slug(n),tipo:'bairro',nome:n,sub:ZONAS[z]})))];
 const LOC=Object.fromEntries(LOCAIS.map(l=>[l.id,l]));
-const RAPIDOS=['rio','zona-sul','centro','zona-norte','zona-oeste','tijuca','barra-da-tijuca'];
+function migrarLocal(l){if(l&&typeof l==='object')return l;const o=LOC[l];if(!o)return null;
+ return{id:'v1:'+l,antigo:l,tipo:o.tipo,nome:o.nome,sub:o.tipo==='cidade'?'Cidade · RJ':o.tipo==='zona'?'Região · Rio de Janeiro, RJ':o.sub+' · Rio de Janeiro, RJ',cidade:'Rio de Janeiro',uf:'RJ'}}
+function migrarCrit(c){if(c&&Array.isArray(c.locais))c.locais=c.locais.map(migrarLocal).filter(Boolean);return c}
+const rotuloLocal=l=>l.tipo==='bairro'?l.nome+(l.cidade&&l.cidade!==l.nome?', '+l.cidade:''):l.tipo==='zona'?l.nome+(l.cidade?' · '+l.cidade:''):l.nome+(l.uf?' / '+l.uf:'');
 
 function novo(){return{v:1,criterios:null,imoveis:{},vistos:{},historico:[],ultimaBusca:0,ord:0}}
 let S=novo();
@@ -343,7 +349,7 @@ const fila=()=>Object.values(S.imoveis).filter(a=>a.status==='fila'&&!a.velho&&c
 const matches=()=>Object.values(S.imoveis).filter(a=>a.status==='match');
 function decidido(a){const links=new Set([a.link,...(a.tambem_em||[]).map(x=>x.link)]);const ch=(a.chave_imovel||[]).join('|');
  return Object.values(S.imoveis).find(b=>b.status!=='fila'&&(b.id===a.id||links.has(b.link)||(b.tambem_em||[]).some(x=>links.has(x.link))||(ch&&ch!=='|0|0'&&(b.chave_imovel||[]).join('|')===ch)))}
-function resumoCrit(c){if(!c)return'';const l=c.locais.map(i=>LOC[i]?.nome||i);
+function resumoCrit(c){if(!c)return'';const l=c.locais.map(i=>typeof i==='object'?rotuloLocal(i):(LOC[i]?.nome||i));
  return(l.length>2?l.slice(0,2).join(', ')+' +'+(l.length-2):l.join(' e '))+' · até '+brl(c.max_preco)+(c.area_min>20?' · '+c.area_min+'m²+':'')+(c.quartos_min?' · '+c.quartos_min+'+ qto':'')}
 
 /* ================= servidor ================= */
@@ -391,12 +397,14 @@ function comp(a){if(a.fonte==='quintoandar'&&a.total_inclui_taxas)return'Aluguel
 
 /* ---- critérios ---- */
 let rascunho=null;
-function telaCriterios(){const c=rascunho||(rascunho=JSON.parse(JSON.stringify(S.criterios||{locais:['zona-sul'],max_preco:4500,area_min:30,quartos_min:0,so_aluguel:false})));
+let sugRel=[],sugBusca=[],tAuto=0,qAuto='';
+function telaCriterios(){const c=rascunho||(rascunho=migrarCrit(JSON.parse(JSON.stringify(S.criterios||{locais:[],max_preco:4500,area_min:30,quartos_min:0,so_aluguel:false}))));
+ const ids=new Set(c.locais.map(l=>l.id));const rel=sugRel.filter(x=>!ids.has(x.id));
  const primeira=!S.criterios;
  return'<div class="crit"><h1>'+(apelido()?'Oi, '+esc(apelido())+'. ':'')+(primeira?'Seu próximo lar, <em>em poucos toques</em>':'Ajustar critérios')+'</h1>'+
- '<div class="bloco"><div class="rot">Onde?</div><div class="chips" id="sel">'+c.locais.map(i=>'<button class="chip on" data-tira="'+esc(i)+'">'+esc(LOC[i]?.nome||i)+'<svg class="i x"><use href="#i-x"/></svg></button>').join('')+'</div>'+
- '<div class="busca-local"><svg class="i"><use href="#i-mais"/></svg><input id="q-local" autocomplete="off" placeholder="Adicionar bairro ou região" aria-label="Adicionar local"><div class="sug" id="sug" hidden></div></div>'+
- '<div class="chips">'+RAPIDOS.filter(i=>!c.locais.includes(i)).map(i=>'<button class="chip" data-poe="'+i+'">'+esc(LOC[i].nome)+'</button>').join('')+'</div></div>'+
+ '<div class="bloco"><div class="rot">Onde?</div>'+(c.locais.length?'<div class="chips" id="sel">'+c.locais.map(l=>'<button class="chip on" data-tira="'+esc(l.id)+'" title="'+esc(l.sub||'')+'">'+esc(rotuloLocal(l))+'<svg class="i x"><use href="#i-x"/></svg></button>').join('')+'</div>':'')+
+ '<div class="busca-local"><svg class="i"><use href="#i-mais"/></svg><input id="q-local" autocomplete="off" placeholder="'+(c.locais.length?'Adicionar outro lugar':'Cidade, bairro ou região. Ex.: Zona Sul, São Paulo')+'" aria-label="Buscar cidade, bairro ou região"><div class="sug" id="sug" hidden></div></div>'+
+ (rel.length?'<div class="sugs"><span>Talvez você goste também</span><div class="chips">'+rel.slice(0,8).map(x=>'<button class="chip" data-rel="'+esc(x.id)+'"><svg class="i x"><use href="#i-mais"/></svg>'+esc(rotuloLocal(x))+'</button>').join('')+'</div></div>':'')+'</div>'+
  '<div class="bloco"><div class="rot">Até quanto por mês? <b id="v-preco">'+brl(c.max_preco)+'</b></div><input type="range" id="r-preco" min="1000" max="15000" step="100" value="'+c.max_preco+'" aria-label="Preço máximo">'+
  '<label class="linha">Somar condomínio e IPTU no valor<span class="sw"><input type="checkbox" id="c-soma"'+(c.so_aluguel?'':' checked')+'><span></span></span></label></div>'+
  '<div class="bloco"><div class="rot">Tamanho mínimo <b id="v-area">'+c.area_min+' m²</b></div><input type="range" id="r-area" min="20" max="200" step="5" value="'+c.area_min+'" aria-label="Área mínima">'+
@@ -426,7 +434,7 @@ function carta(a,cls){const[pn,pc]=portal(a);const n=Math.min((a.fotos||[]).leng
  '<span class="portal"><i style="background:'+pc+'"></i>Anúncio do '+esc(pn)+(outros(a).length?' · também no '+esc(outros(a).map(x=>x.portal).join(', ')):'')+'</span>'+
  '<span class="selo sim">QUERO</span><span class="selo nao">PASSO</span></div>'+
  '<div class="info"><div class="preco">'+brl(total(a))+'<small> /mês</small></div><div class="comp">'+esc(comp(a))+'</div>'+
- '<div class="onde"><b>'+esc(a.bairro)+'</b>'+(a.rua?' · '+esc(a.rua):'')+'</div><div class="specs">'+specs(a)+'</div></div></article>'}
+ '<div class="onde"><b>'+esc(a.bairro)+'</b>'+(a.municipio?', '+esc(a.municipio):'')+(a.rua?' · '+esc(a.rua):'')+'</div><div class="specs">'+specs(a)+'</div></div></article>'}
 function decidir(id,status,animar){const a=S.imoveis[id];if(!a)return;
  const el=document.querySelector('.carta.topo');
  const fim=()=>{histDec.push({id,antes:a.status});a.status=status;a.decidido=agora();salvar();render();
@@ -485,7 +493,7 @@ function telaRecuperar(){const l=Object.values(S.imoveis).filter(a=>a.status==='
 function abrirDet(id){const a=S.imoveis[id];if(!a)return;const[pn,pc]=portal(a);const d=$('#d-det');
  const fotos=(a.fotos||[]).length?a.fotos.map((_,i)=>'<div>'+fotoHTML(a,i)+'</div>').join(''):'<div>'+fotoHTML(a)+'</div>';
  d.innerHTML='<div style="position:relative"><button class="fechar" data-fecha aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button><div class="fotos">'+fotos+'</div><span class="portal"><i style="background:'+pc+'"></i>Anúncio do '+esc(pn)+'</span></div>'+
- '<div class="corpo"><div><div class="preco">'+brl(total(a))+'<small> /mês</small></div><div class="onde" style="white-space:normal"><b>'+esc(a.bairro)+'</b>'+(a.rua?' · '+esc(a.rua):'')+'</div><div class="specs">'+specs(a)+'</div></div>'+
+ '<div class="corpo"><div><div class="preco">'+brl(total(a))+'<small> /mês</small></div><div class="onde" style="white-space:normal"><b>'+esc(a.bairro)+'</b>'+(a.municipio?', '+esc(a.municipio):'')+(a.rua?' · '+esc(a.rua):'')+'</div><div class="specs">'+specs(a)+'</div></div>'+
  '<div class="tab-precos"><div><small>Aluguel</small><b>'+brl(a.aluguel)+'</b></div><div><small>'+(a.fonte==='quintoandar'?'Cond. + IPTU':'Condomínio')+'</small><b>'+brl(a.condominio)+'</b></div><div><small>IPTU/mês</small><b>'+(a.fonte==='quintoandar'?'incluso':brl(a.iptu))+'</b></div></div>'+
  (a.titulo?'<div style="color:var(--mut)">'+esc(a.titulo)+'</div>':'')+
  (okLink(a.link)?'<a class="btn sol" href="'+esc(a.link)+'" target="_blank" rel="noopener">Ver anúncio no '+esc(pn)+' <svg class="i"><use href="#i-ext"/></svg></a>':'')+
@@ -556,7 +564,7 @@ async function enviarConta(f){const criar=modoConta==='criar';const ok=$('#c-ok'
 async function aoEntrar(u){user=u;marcaConta();
  try{const{data}=await sb.from('perfis').select('estado').eq('user_id',u.id).maybeSingle();const r=data&&data.estado;
   if(r){for(const[k,v]of Object.entries(r.imoveis||{})){const l=S.imoveis[k];if(!l||l.status==='fila'||String(v.decidido)>String(l.decidido))S.imoveis[k]=v}
-   if(r.criterios&&!S.criterios)S.criterios=r.criterios;S.historico=[...(S.historico||[]),...(r.historico||[])].slice(0,8)}
+   if(r.criterios&&!S.criterios)S.criterios=migrarCrit(r.criterios);S.historico=[...(S.historico||[]),...(r.historico||[])].slice(0,8)}
   salvar();await sincronizar();render()}catch(e){}}
 function marcaConta(){const ap=apelido();$('#av').textContent=user?(ap||user.email)[0].toUpperCase():'?';
  $('#perfil-nome').textContent=user?(ap||user.email):'Entrar';$('#perfil-sub').textContent=user?'Minha conta':'Crie sua conta'}
@@ -613,20 +621,61 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a[i
  if(t.dataset.det)return abrirDet(t.dataset.det);
  // critérios
  const c=rascunho;if(!c)return;
- if(t.dataset.tira){c.locais=c.locais.filter(i=>i!==t.dataset.tira);return render()}
- if(t.dataset.poe){if(!c.locais.includes(t.dataset.poe))c.locais.push(t.dataset.poe);return render()}
+ if(t.dataset.tira){c.locais=c.locais.filter(l=>l.id!==t.dataset.tira);return render()}
+ if(t.dataset.rel){const x=sugRel.find(y=>y.id===t.dataset.rel);if(x)adicionarLocal(x);return}
  if(t.dataset.qto!=null){c.quartos_min=+t.dataset.qto;return render()}
  if(t.dataset.hist!=null){rascunho=JSON.parse(JSON.stringify(S.historico[+t.dataset.hist].c));return render()}
- if(t.dataset.sug){if(!c.locais.includes(t.dataset.sug))c.locais.push(t.dataset.sug);render();const q=$('#q-local');if(q)q.focus();return}
+ if(t.dataset.sug!=null){const x=sugBusca[+t.dataset.sug];if(x)adicionarLocal(x,true);return}
  if(t.id==='ir'){if(!c.locais.length){toast('Escolha pelo menos um lugar');return}
   const mudou=JSON.stringify(c)!==JSON.stringify(S.criterios);S.criterios=c;rascunho=null;salvar();location.hash='#descobrir';if(mudou||!fila().length)buscar();else render()}});
 document.addEventListener('input',e=>{const c=rascunho,t=e.target;if(!c)return;
  if(t.id==='r-preco'){c.max_preco=+t.value;$('#v-preco').textContent=brl(c.max_preco)}
  if(t.id==='r-area'){c.area_min=+t.value;$('#v-area').textContent=c.area_min+' m²'}
  if(t.id==='c-soma')c.so_aluguel=!t.checked;
- if(t.id==='q-local'){const q=norm(t.value),box=$('#sug');if(!q){box.hidden=true;return}
-  const l=LOCAIS.filter(x=>!c.locais.includes(x.id)&&norm(x.nome).includes(q)).slice(0,8);
-  box.innerHTML=l.length?l.map((x,i)=>'<button data-sug="'+x.id+'" class="'+(i?'':'ativo')+'"><span>'+esc(x.nome)+'</span><small>'+esc(x.sub)+'</small></button>').join(''):'<div style="padding:10px;color:var(--mut)">Ainda não buscamos nesse lugar</div>';box.hidden=false}});
+ if(t.id==='q-local'){const q=t.value.trim(),box=$('#sug');clearTimeout(tAuto);qAuto=q;if(q.length<2){box.hidden=true;return}
+  box.innerHTML='<div class="sug-info">Procurando…</div>';box.hidden=false;
+  tAuto=setTimeout(()=>autocompletar(q),220)}});
+/* locais de todo o Brasil: OpenStreetMap (Photon) + zonas das cidades que os portais dividem por zona */
+const UF={'Acre':'AC','Alagoas':'AL','Amapá':'AP','Amazonas':'AM','Bahia':'BA','Ceará':'CE','Distrito Federal':'DF','Espírito Santo':'ES','Goiás':'GO','Maranhão':'MA','Mato Grosso':'MT','Mato Grosso do Sul':'MS','Minas Gerais':'MG','Pará':'PA','Paraíba':'PB','Paraná':'PR','Pernambuco':'PE','Piauí':'PI','Rio de Janeiro':'RJ','Rio Grande do Norte':'RN','Rio Grande do Sul':'RS','Rondônia':'RO','Roraima':'RR','Santa Catarina':'SC','São Paulo':'SP','Sergipe':'SE','Tocantins':'TO'};
+const ZONAS_CID=[{cidade:'São Paulo',uf:'SP',estado:'São Paulo',lat:-23.5505,lon:-46.6333,zonas:[['Zona Sul',-23.65,-46.70],['Zona Oeste',-23.565,-46.72],['Centro',-23.548,-46.636],['Zona Norte',-23.48,-46.62],['Zona Leste',-23.55,-46.48]]},
+ {cidade:'Rio de Janeiro',uf:'RJ',estado:'Rio de Janeiro',lat:-22.9068,lon:-43.1729,zonas:[['Zona Sul',-22.965,-43.195],['Centro',-22.91,-43.19],['Zona Norte',-22.88,-43.28],['Zona Oeste',-22.96,-43.42]]}];
+const ZONA_RJ=Object.fromEntries(Object.entries(BAIRROS).flatMap(([z,l])=>l.map(n=>[norm(n),ZONAS[z]])));
+const idLocal=x=>[x.tipo,x.uf,slug(x.cidade),slug(x.zona||''),slug(x.bairro||'')].join(':');
+function mkLocal(o){const x={zona:'',bairro:'',...o};x.id=idLocal(x);
+ x.sub=x.tipo==='cidade'?'Cidade · '+(x.estado||x.uf):x.tipo==='zona'?'Região · '+x.cidade+', '+x.uf:(x.zona?x.zona+' · ':'')+x.cidade+', '+x.uf;return x}
+const zonaItem=(c,z)=>mkLocal({tipo:'zona',nome:z[0],zona:z[0],cidade:c.cidade,uf:c.uf,estado:c.estado,lat:z[1],lon:z[2]});
+const cidadeZonas=(cidade,uf)=>ZONAS_CID.find(c=>norm(c.cidade)===norm(cidade)&&c.uf===uf);
+const PHOTON='https://photon.komoot.io';
+const TAGS=['city','town','municipality','suburb','neighbourhood','quarter','borough'].map(t=>'&osm_tag=place:'+t).join('');
+function deFeature(f){const p=f.properties||{};if(p.countrycode!=='BR'||!f.geometry)return null;const[lon,lat]=f.geometry.coordinates;const uf=UF[p.state];if(!uf)return null;
+ if(['city','town','municipality'].includes(p.osm_value))return mkLocal({tipo:'cidade',nome:p.name,cidade:p.name,uf,estado:p.state,lat,lon});
+ const cidade=p.city||p.county;if(!cidade||!p.name||norm(p.name)===norm(cidade))return null;
+ const zona=norm(cidade)==='rio de janeiro'?(ZONA_RJ[norm(p.name)]||''):'';
+ return mkLocal({tipo:'bairro',nome:p.name,bairro:p.name,cidade,uf,estado:p.state,zona,lat,lon})}
+async function autocompletar(q){const box=$('#sug');if(!box)return;
+ try{const ult=(rascunho?.locais||[]).slice(-1)[0];
+  const r=await fetch(PHOTON+'/api/?q='+encodeURIComponent(q)+'&limit=15&bbox=-74,-34,-34.7,5.3'+TAGS+(ult?'&lat='+ult.lat+'&lon='+ult.lon:''));const d=await r.json();if(q!==qAuto||!$('#sug'))return;
+  const nq=norm(q),tok=nq.split(/\s+/).filter(Boolean);
+  const zonas=/zona|centro/.test(nq)?ZONAS_CID.flatMap(c=>c.zonas.map(z=>zonaItem(c,z))).filter(z=>tok.every(t=>norm(z.nome+' '+z.cidade+' '+z.uf).includes(t))):[];
+  const vistos=new Set((rascunho?.locais||[]).map(l=>l.id));const lista=[];
+  for(const x of[...zonas,...(d.features||[]).map(deFeature)])if(x&&!vistos.has(x.id)){vistos.add(x.id);lista.push(x)}
+  const ex=x=>norm(x.nome)===nq||norm(rotuloLocal(x))===nq?0:1;
+  sugBusca=lista.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>(ex(a)-ex(b))||(ex(a)===0?(a.tipo==='cidade'?0:1)-(b.tipo==='cidade'?0:1):0)||i-j).map(x=>x[0]).slice(0,10);
+  box.innerHTML=sugBusca.length?sugBusca.map((x,i)=>'<button data-sug="'+i+'" class="'+(i?'':'ativo')+'"><span>'+esc(x.nome)+'</span><small>'+esc(x.sub)+'</small></button>').join(''):'<div class="sug-info">Não achamos esse lugar. Tente o nome da cidade ou do bairro.</div>'}
+ catch(e){if(q===qAuto&&$('#sug'))box.innerHTML='<div class="sug-info">Não consegui buscar agora. Tente de novo.</div>'}}
+async function relacionadosDe(x){const out=[];const cz=cidadeZonas(x.cidade,x.uf);
+ if(x.tipo!=='zona'){try{const r=await fetch(PHOTON+'/reverse?lat='+x.lat+'&lon='+x.lon+'&limit=12&radius='+(x.tipo==='cidade'?6:4)+'&osm_tag=place:suburb&osm_tag=place:quarter');const d=await r.json();
+  for(const v of(d.features||[]).map(deFeature))if(v&&v.tipo==='bairro'&&norm(v.cidade)===norm(x.cidade)&&v.id!==x.id)out.push(v)}catch(e){}}
+ const viz=out.slice(0,5);
+ if(cz){if(x.tipo==='bairro'&&x.zona){const z=cz.zonas.find(z=>z[0]===x.zona);if(z)viz.push(zonaItem(cz,z))}
+  else if(x.tipo!=='bairro')cz.zonas.filter(z=>z[0]!==x.zona).forEach(z=>viz.push(zonaItem(cz,z)))}
+ if(x.tipo!=='cidade')viz.push(mkLocal({tipo:'cidade',nome:x.cidade,cidade:x.cidade,uf:x.uf,estado:x.estado||'',lat:cz?cz.lat:x.lat,lon:cz?cz.lon:x.lon}));
+ return viz}
+async function adicionarLocal(x,foco){const c=rascunho;if(!c||c.locais.some(l=>l.id===x.id))return;
+ c.locais.push(x);sugRel=sugRel.filter(y=>y.id!==x.id);render();if(foco){const q=$('#q-local');if(q)q.focus()}
+ const novos=(await relacionadosDe(x)).filter(y=>!c.locais.some(l=>l.id===y.id));
+ sugRel=[...novos,...sugRel.filter(y=>!novos.some(n=>n.id===y.id))].slice(0,10);
+ if(aba()==='criterios'&&rascunho===c){const q=$('#q-local');const v=q&&q.value,f=document.activeElement===q;render();if(f){const q2=$('#q-local');q2.value=v;q2.focus()}}}
 document.addEventListener('keydown',e=>{
  if(e.target.id==='q-local'&&e.key==='Enter'){e.preventDefault();const b=$('#sug button');if(b)b.click();return}
  if(aba()!=='descobrir'||e.target.closest('input,dialog'))return;const top=fila()[0];if(!top)return;
@@ -641,6 +690,7 @@ if(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supab
  sb.auth.getSession().then(async({data})=>{if(!data||!data.session)return;
   const r=await sb.auth.getUser();if(r.data&&r.data.user)aoEntrar(r.data.user);else{await sb.auth.signOut();user=null;marcaConta()}})}catch(e){sb=null}}
 if(voltaEmail&&/error_description/.test(location.hash)){history.replaceState(null,'',location.pathname+'#conta');setTimeout(()=>toast('O link expirou ou já foi usado. Peça um novo.'),300)}
+migrarCrit(S.criterios);(S.historico||[]).forEach(h=>migrarCrit(h.c));
 if(!S.criterios&&!location.hash)location.hash='#criterios';
 render();marcaEstado();
 acordar().then(ok=>{if(ok&&S.criterios&&(!fila().length||Date.now()-S.ultimaBusca>3*3600e3))buscar()});
