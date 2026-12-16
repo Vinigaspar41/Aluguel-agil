@@ -654,8 +654,9 @@ function deFeature(f){const p=f.properties||{};if(p.countrycode!=='BR'||!f.geome
  return mkLocal({tipo:'bairro',nome:p.name,bairro:p.name,cidade,uf,estado:p.state,zona,lat,lon})}
 async function autocompletar(q){const box=$('#sug');if(!box)return;
  try{const ult=(rascunho?.locais||[]).slice(-1)[0];
-  const r=await fetch(PHOTON+'/api/?q='+encodeURIComponent(q)+'&limit=15&bbox=-74,-34,-34.7,5.3'+TAGS+(ult?'&lat='+ult.lat+'&lon='+ult.lon:''));const d=await r.json();if(q!==qAuto||!$('#sug'))return;
-  const nq=norm(q),tok=nq.split(/\s+/).filter(Boolean);
+  const qp=q.replace(/\b(bairro|cidade|regi[aã]o|munic[ií]pio|perto|pr[oó]ximo|d[aoe]s?|em|n[ao]s?)\b/gi,' ').replace(/\s+/g,' ').trim()||q;
+  const r=await fetch(PHOTON+'/api/?q='+encodeURIComponent(qp)+'&limit=15&bbox=-74,-34,-34.7,5.3'+TAGS+(ult?'&lat='+ult.lat+'&lon='+ult.lon:''));const d=await r.json();if(q!==qAuto||!$('#sug'))return;
+  const nq=norm(qp),tok=nq.split(/\s+/).filter(Boolean);
   const zonas=/zona|centro/.test(nq)?ZONAS_CID.flatMap(c=>c.zonas.map(z=>zonaItem(c,z))).filter(z=>tok.every(t=>norm(z.nome+' '+z.cidade+' '+z.uf).includes(t))):[];
   const vistos=new Set((rascunho?.locais||[]).map(l=>l.id));const lista=[];
   for(const x of[...zonas,...(d.features||[]).map(deFeature)])if(x&&!vistos.has(x.id)){vistos.add(x.id);lista.push(x)}
