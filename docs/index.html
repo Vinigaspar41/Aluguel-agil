@@ -101,7 +101,7 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
 </style>
 <div class="app" id="app">
  <nav class="lado" aria-label="Menu">
-  <div class="topo-lado"><a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span><span>Aluguel Ágil</span></a>
+  <div class="topo-lado"><a class="marca" href="#inicio"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span><span>Aluguel Ágil</span></a>
    <button class="ico" id="b-recolhe" aria-label="Recolher menu" title="Recolher menu"><svg class="i"><use href="#i-painel"/></svg></button></div>
   <a class="nav" href="#itens" title="Itens encontrados"><svg class="i"><use href="#i-lista"/></svg><span class="t">Itens encontrados</span><span class="n" id="n-itens"></span></a>
   <a class="nav" href="#descobrir" title="Navegar"><svg class="i"><use href="#i-cartas"/></svg><span class="t">Navegar</span></a>
@@ -115,7 +115,7 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
  </nav>
  <div class="veu" id="veu"></div>
  <main>
-  <div class="topo-m"><button class="ico" id="b-menu" aria-label="Abrir menu"><svg class="i"><use href="#i-menu"/></svg></button><a class="marca" href="#descobrir"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a><div class="estado" id="estado-m"><i></i></div></div>
+  <div class="topo-m"><button class="ico" id="b-menu" aria-label="Abrir menu"><svg class="i"><use href="#i-menu"/></svg></button><a class="marca" href="#inicio"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a><div class="estado" id="estado-m"><i></i></div></div>
   <section id="tela" aria-live="polite"></section>
  </main>
 </div>
@@ -152,6 +152,13 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .btn.sol{background:var(--sol);border-color:var(--sol);color:#1d1a14}
 .btn.min{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
 .recentes{display:flex;flex-wrap:wrap;gap:6px}
+.faixa{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.faixa>i{font-style:normal;color:var(--mut);padding-bottom:14px;font-size:14px}
+.campo-f{display:grid;gap:6px}.campo-f>span{font-size:13px;color:var(--mut);font-weight:500}
+.pre{display:flex;align-items:center;gap:6px;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;color:var(--mut);font-weight:500}
+.pre:focus-within{border-color:var(--sol2)}
+.pre input{flex:1;min-width:0;border:0;background:transparent;font-size:18px;font-weight:700;color:var(--ink);outline:none;padding:0}
+.pre input::placeholder{color:var(--mut);font-weight:400;font-size:15px}
 .sugs{display:grid;gap:8px}.sugs>span{font-size:13px;color:var(--mut)}
 .sugs .chip{border-style:dashed}
 .sug-info{padding:12px;color:var(--mut);font-size:14px}
@@ -285,6 +292,44 @@ dialog::backdrop{background:rgba(25,20,10,.45)}
 .termos p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
+<style>
+.app.pagina-ini{grid-template-columns:1fr}
+.app.pagina-ini .lado,.app.pagina-ini .topo-m{display:none}
+.app.pagina-ini main{padding:0}
+.ini{max-width:1180px;margin:0 auto;padding:18px clamp(16px,4vw,48px) 48px}
+.ini-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px}
+.ini-topo .marca{padding:0}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(20px,5vw,56px) 0 clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.02;margin:0 0 18px;font-weight:800;text-wrap:balance}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,var(--sol) 60%);padding:0 4px}
+.hero p{font-size:clamp(17px,2vw,20px);color:var(--mut);margin:0 0 26px;max-width:34em}
+.hero-txt>small{display:block;margin-top:14px;color:var(--mut);font-size:14px}
+.hero-vis{position:relative;height:clamp(380px,46vw,500px);display:grid;place-items:center}
+.hero-vis::before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%)}
+.mock{position:absolute;width:min(300px,78%);height:78%;border-radius:24px;background:var(--card);box-shadow:var(--sombra)}
+.m3{transform:rotate(9deg) translate(26px,8px);opacity:.55}.m2{transform:rotate(4deg) translate(12px,4px);opacity:.8}
+.m1{transform:rotate(-3deg);display:flex;flex-direction:column;overflow:hidden;animation:balanca 5s ease-in-out infinite}
+@keyframes balanca{50%{transform:rotate(-1deg) translateY(-6px)}}
+.mfoto{position:relative;flex:1;overflow:hidden}.mfoto svg{width:100%;height:100%;display:block}
+.mfoto .selo{top:20px;left:16px;font-size:20px}
+.minfo{padding:12px 16px 16px;display:grid;gap:2px}.minfo b{font-size:24px}.minfo small{font-size:13px;color:var(--mut);font-weight:500}
+.minfo span{font-size:13px;color:var(--mut)}.minfo .mtag{margin-top:6px;color:var(--ink);background:var(--glow);border-radius:8px;padding:2px 9px;width:max-content}
+.mbtns{position:absolute;bottom:2%;display:flex;gap:16px}
+.mbtns span{width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:var(--sombra);display:grid;place-items:center;font-size:20px;font-weight:800}
+.mbtns .sim{background:var(--sol);color:#1d1a14}
+.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:8px 0 32px}
+.passo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:8px;align-content:start}
+.passo p{margin:0;color:var(--mut);font-size:15px}
+.pico{width:44px;height:44px;border-radius:14px;background:var(--glow);display:grid;place-items:center;color:var(--ink)}
+.faixa-ini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;background:var(--ink);color:var(--bg);border-radius:24px;padding:clamp(22px,4vw,36px)}
+.faixa-ini b{font-size:18px;display:block;margin-bottom:6px;color:var(--sol)}
+.faixa-ini p{margin:0;opacity:.85;font-size:15px}
+.cta-fim{text-align:center;padding:48px 0 8px;display:grid;justify-items:center;gap:16px}
+.cta-fim h2{font-size:clamp(26px,4vw,38px);margin:0}
+.cta-fim p{color:var(--mut);font-size:14px;max-width:40em;margin:6px 0 0}.cta-fim a:not(.btn){color:inherit}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.hero-vis{height:400px;order:-1}.passos{grid-template-columns:repeat(2,minmax(0,1fr))}.faixa-ini{grid-template-columns:1fr}}
+@media(max-width:520px){.passos{grid-template-columns:1fr}.hero-vis{height:360px}.hero .fila-btn .btn{flex:1}}
+</style>
 <dialog id="d-det" class="det"></dialog>
 <dialog id="d-termos"><div class="conta termos"><h2>Termos de Uso e Política de Privacidade</h2><p class="sub">Versão de 11/12/2026 · Responsável: Vinicius Gaspar</p>
 <h3>1. O que é o Aluguel Ágil</h3><p>O Aluguel Ágil é uma ferramenta gratuita que reúne anúncios públicos de apartamentos para alugar publicados em portais como ZAP Imóveis, Viva Real e QuintoAndar, para ajudar você a filtrar, comparar e organizar suas visitas. O Aluguel Ágil não é imobiliária, não intermedia locações, não cobra comissão e não tem vínculo com os portais ou anunciantes.</p>
@@ -345,13 +390,15 @@ async function sincronizar(){if(!user||!sb)return;try{await sb.from('perfis').up
 const total=a=>a.total!=null?a.total:(a.aluguel==null?null:a.aluguel+(a.condominio||0)+(a.iptu||0));
 const geral=a=>{const v=NOTAS.map(n=>(a.notas||{})[n]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length*10)/10:null};
 function cabe(a){const c=S.criterios;if(!c)return true;const custo=c.so_aluguel?a.aluguel:total(a);
- return(custo==null||custo<=c.max_preco)&&(!a.area||a.area>=c.area_min)&&(!c.quartos_min||(a.quartos||0)>=c.quartos_min)}
+ return(custo==null||((!c.max_preco||custo<=c.max_preco)&&custo>=(c.min_preco||0)))&&(!a.area||(a.area>=(c.area_min||0)&&(!c.area_max||a.area<=c.area_max)))&&(!c.quartos_min||(a.quartos||0)>=c.quartos_min)}
+const lerN=v=>{const n=parseInt(String(v).replace(/\D/g,''),10);return isNaN(n)?0:Math.min(n,9999999)};
+const fmtN=n=>Math.round(n).toLocaleString('pt-BR');
 const fila=()=>Object.values(S.imoveis).filter(a=>a.status==='fila'&&!a.velho&&cabe(a)).sort((a,b)=>a.ord-b.ord);
 const matches=()=>Object.values(S.imoveis).filter(a=>a.status==='match');
 function decidido(a){const links=new Set([a.link,...(a.tambem_em||[]).map(x=>x.link)]);const ch=(a.chave_imovel||[]).join('|');
  return Object.values(S.imoveis).find(b=>b.status!=='fila'&&(b.id===a.id||links.has(b.link)||(b.tambem_em||[]).some(x=>links.has(x.link))||(ch&&ch!=='|0|0'&&(b.chave_imovel||[]).join('|')===ch)))}
 function resumoCrit(c){if(!c)return'';const l=c.locais.map(i=>typeof i==='object'?rotuloLocal(i):(LOC[i]?.nome||i));
- return(l.length>2?l.slice(0,2).join(', ')+' +'+(l.length-2):l.join(' e '))+' · até '+brl(c.max_preco)+(c.area_min>20?' · '+c.area_min+'m²+':'')+(c.quartos_min?' · '+c.quartos_min+'+ qto':'')}
+ return(l.length>2?l.slice(0,2).join(', ')+' +'+(l.length-2):l.join(' e '))+' · '+(c.min_preco?brl(c.min_preco)+' a '+(c.max_preco&&c.max_preco<50000?fmtN(c.max_preco):'∞'):'até '+(c.max_preco&&c.max_preco<50000?brl(c.max_preco):'qualquer valor'))+(c.area_min||c.area_max?' · '+(c.area_min&&c.area_max?c.area_min+' a '+c.area_max+' m²':c.area_min?c.area_min+'m²+':'até '+c.area_max+' m²'):'')+(c.quartos_min?' · '+c.quartos_min+'+ qto':'')}
 
 /* ================= servidor ================= */
 let online=null,job=null,tPoll=0,ATIVAS=['zap','vivareal','quintoandar'];
@@ -383,7 +430,7 @@ function receber(a){const ex=S.imoveis[a.id];
  if(decidido(a))return false;S.imoveis[a.id]={...a,status:'fila',ord:++S.ord,visto:agora()};return true}
 
 /* ================= telas ================= */
-const ABAS=['itens','descobrir','visitas','recuperar','criterios','conta'];
+const ABAS=['inicio','itens','descobrir','visitas','recuperar','criterios','conta'];
 const aba=()=>{const h=location.hash.slice(1);if(h==='matches')return'visitas';return ABAS.includes(h)?h:'descobrir'};
 function contadores(){$('#n-itens').textContent=fila().length||'';$('#n-int').textContent=matches().length||'';
  document.querySelectorAll('.lado .nav,.lado .perfil').forEach(n=>{if(n.getAttribute('href')==='#'+aba())n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')})}
@@ -406,9 +453,13 @@ function telaCriterios(){const c=rascunho||(rascunho=migrarCrit(JSON.parse(JSON.
  '<div class="bloco"><div class="rot">Onde?</div>'+(c.locais.length?'<div class="chips" id="sel">'+c.locais.map(l=>'<button class="chip on" data-tira="'+esc(l.id)+'" title="'+esc(l.sub||'')+'">'+esc(rotuloLocal(l))+'<svg class="i x"><use href="#i-x"/></svg></button>').join('')+'</div>':'')+
  '<div class="busca-local"><svg class="i"><use href="#i-mais"/></svg><input id="q-local" autocomplete="off" placeholder="'+(c.locais.length?'Adicionar outro lugar':'Cidade, bairro ou região. Ex.: Zona Sul, São Paulo')+'" aria-label="Buscar cidade, bairro ou região"><div class="sug" id="sug" hidden></div></div><small class="osm">Locais: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>'+
  (rel.length?'<div class="sugs"><span>Talvez você goste também</span><div class="chips">'+rel.slice(0,8).map(x=>'<button class="chip" data-rel="'+esc(x.id)+'"><svg class="i x"><use href="#i-mais"/></svg>'+esc(rotuloLocal(x))+'</button>').join('')+'</div></div>':'')+'</div>'+
- '<div class="bloco"><div class="rot">Até quanto por mês? <b id="v-preco">'+brl(c.max_preco)+'</b></div><input type="range" id="r-preco" min="1000" max="15000" step="100" value="'+c.max_preco+'" aria-label="Preço máximo">'+
+ '<div class="bloco"><div class="rot">Quanto quer pagar por mês?</div><div class="faixa">'+
+  '<label class="campo-f"><span>Mínimo</span><div class="pre">R$<input type="text" inputmode="numeric" id="n-pmin" placeholder="0" value="'+(c.min_preco?fmtN(c.min_preco):'')+'"></div></label><i>até</i>'+
+  '<label class="campo-f"><span>Máximo</span><div class="pre">R$<input type="text" inputmode="numeric" id="n-pmax" placeholder="Sem limite" value="'+(c.max_preco&&c.max_preco<50000?fmtN(c.max_preco):'')+'"></div></label></div>'+
  '<label class="linha">Somar condomínio e IPTU no valor<span class="sw"><input type="checkbox" id="c-soma"'+(c.so_aluguel?'':' checked')+'><span></span></span></label></div>'+
- '<div class="bloco"><div class="rot">Tamanho mínimo <b id="v-area">'+c.area_min+' m²</b></div><input type="range" id="r-area" min="20" max="200" step="5" value="'+c.area_min+'" aria-label="Área mínima">'+
+ '<div class="bloco"><div class="rot">Tamanho do apartamento</div><div class="faixa">'+
+  '<label class="campo-f"><span>Mínimo</span><div class="pre"><input type="text" inputmode="numeric" id="n-amin" placeholder="0" value="'+(c.area_min||'')+'">m²</div></label><i>até</i>'+
+  '<label class="campo-f"><span>Máximo</span><div class="pre"><input type="text" inputmode="numeric" id="n-amax" placeholder="Sem limite" value="'+(c.area_max||'')+'">m²</div></label></div>'+
  '<div class="chips">'+[[0,'Qualquer'],[1,'1+ quarto'],[2,'2+ quartos'],[3,'3+ quartos']].map(([v,t])=>'<button class="chip'+(c.quartos_min===v?' on':'')+'" data-qto="'+v+'">'+t+'</button>').join('')+'</div></div>'+
  (S.historico.length?'<div class="bloco"><div class="rot" style="font-size:14px;color:var(--mut)">Buscas recentes</div><div class="recentes">'+S.historico.slice(0,4).map((h,i)=>'<button data-hist="'+i+'">'+esc(resumoCrit(h.c))+'</button>').join('')+'</div></div>':'')+
  '<button class="btn pri" id="ir">Ver imóveis</button></div>'}
@@ -455,6 +506,33 @@ function ligarGestos(){const el=document.querySelector('.carta.topo');if(!el)ret
    if(n>1){let i=+el.dataset.f+(e.clientX-r.left>r.width/2?1:-1);i=(i+n)%n;el.dataset.f=i;
     el.querySelector('.foto').firstElementChild.outerHTML=fotoHTML(a,i);el.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}}};
  el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta)}
+
+/* ---- página inicial ---- */
+function telaInicio(){const tem=!!S.criterios;
+ const passos=[['i-mais','Diga onde e quanto','Qualquer cidade, bairro ou região do Brasil, com o valor que cabe no seu bolso.'],
+  ['i-cartas','Deslize os imóveis','Um por vez, com fotos e o custo real do mês. Direita é interesse, esquerda é passo.'],
+  ['i-cal','Organize as visitas','Marque data e hora, dê notas e veja os melhores primeiro.'],
+  ['i-ext','Feche no portal','O contato e o aluguel acontecem no anúncio original.']];
+ return'<div class="ini">'+
+ '<header class="ini-topo"><a class="marca" href="#inicio"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a>'+
+  '<a class="btn min" href="#conta">'+(user?esc(apelido()||'Minha conta'):'Entrar')+'</a></header>'+
+ '<section class="hero"><div class="hero-txt"><h1>Seu próximo aluguel, <em>em poucos toques</em></h1>'+
+  '<p>Os apartamentos do ZAP Imóveis, Viva Real e QuintoAndar num lugar só. Você desliza, dá match e organiza as visitas.</p>'+
+  '<div class="fila-btn"><a class="btn pri" href="#'+(tem?'descobrir':'criterios')+'">'+(tem?'Continuar de onde parei':'Começar agora')+'</a>'+
+  (user?'':'<a class="btn" href="#conta">Criar conta grátis</a>')+'</div><small>Grátis · todo o Brasil · sem anúncios repetidos</small></div>'+
+  '<div class="hero-vis" aria-hidden="true"><div class="mock m3"></div><div class="mock m2"></div><div class="mock m1">'+
+   '<div class="mfoto"><svg viewBox="0 0 200 140"><defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a4a"/><stop offset="1" stop-color="#4a3f5c"/></linearGradient></defs><rect width="200" height="140" fill="url(#ceu)"/><circle cx="160" cy="28" r="10" fill="#fff4c9"/><rect x="40" y="40" width="120" height="100" fill="#3a3430"/><g fill="#ffc83d">'+
+   [[52,52],[82,52],[112,52],[142,52],[52,80],[112,80],[82,108],[142,108]].map(([x,y])=>'<rect x="'+(x-4)+'" y="'+y+'" width="14" height="18" rx="1.5"/>').join('')+
+   '</g><g fill="#5a5048">'+[[82,80],[142,80],[52,108],[112,108]].map(([x,y])=>'<rect x="'+(x-4)+'" y="'+y+'" width="14" height="18" rx="1.5"/>').join('')+'</g></svg>'+
+   '<span class="portal"><i style="background:#ff7a1a"></i>Anúncio do ZAP Imóveis</span><span class="selo sim" style="opacity:1">QUERO</span></div>'+
+   '<div class="minfo"><b>R$ 3.200<small> /mês</small></b><span>Aluguel + condomínio + IPTU</span><span class="mtag">62 m² · 2 quartos</span></div></div>'+
+   '<div class="mbtns"><span>✕</span><span class="sim">♥</span></div></div></section>'+
+ '<section class="passos">'+passos.map((p,i)=>'<div class="passo"><span class="pico"><svg class="i"><use href="#'+p[0]+'"/></svg></span><b>'+(i+1)+'. '+p[1]+'</b><p>'+p[2]+'</p></div>').join('')+'</section>'+
+ '<section class="faixa-ini"><div><b>O preço que você vai pagar de verdade</b><p>A gente soma aluguel, condomínio e IPTU antes de mostrar.</p></div>'+
+  '<div><b>Um imóvel, uma carta</b><p>Anunciado em mais de um site? Aparece uma vez só.</p></div>'+
+  '<div><b>Tudo salvo na sua conta</b><p>Seus interesses e visitas em qualquer aparelho.</p></div></section>'+
+ '<section class="cta-fim"><h2>Bora achar seu próximo lar?</h2><a class="btn pri" href="#'+(tem?'descobrir':'criterios')+'">'+(tem?'Voltar para os imóveis':'Começar agora')+'</a>'+
+  '<p>O Aluguel Ágil não é imobiliária e não cobra comissão: cada imóvel leva ao anúncio original no portal. <a href="#" id="ver-termos-ini">Termos e privacidade</a></p></section></div>'}
 
 /* ---- itens encontrados ---- */
 let ordemI='preco';
@@ -593,7 +671,8 @@ async function cliqueConta(t){
 function render(suave){contadores();const a=aba();
  if(suave&&a==='descobrir'&&document.querySelector('.carta.topo.arrasta'))return;
  if(a!=='criterios')rascunho=null;
- $('#tela').innerHTML={itens:telaItens,descobrir:telaDescobrir,visitas:telaVisitas,recuperar:telaRecuperar,criterios:telaCriterios,conta:telaConta}[a]();
+ $('#app').classList.toggle('pagina-ini',a==='inicio');
+ $('#tela').innerHTML={inicio:telaInicio,itens:telaItens,descobrir:telaDescobrir,visitas:telaVisitas,recuperar:telaRecuperar,criterios:telaCriterios,conta:telaConta}[a]();
  if(a==='descobrir')ligarGestos()}
 let prevAba='descobrir';
 window.addEventListener('hashchange',()=>{if(/access_token|type=recovery|error_description/.test(location.hash))return;if(aba()!=='conta'&&aba()!=='criterios')prevAba=aba();$('#app').classList.remove('aberto');render();window.scrollTo(0,0)});
@@ -609,7 +688,7 @@ function toast(t,des){$('#toast-t').textContent=t;const b=$('#toast-b');b.hidden
  $('#toast').classList.add('on');clearTimeout(tToast);tToast=setTimeout(()=>$('#toast').classList.remove('on'),3500)}
 
 document.addEventListener('click',async e=>{const t=e.target.closest('button,a[id],[data-det]');if(!t||t.closest('dialog'))return;
- if(t.id==='ver-termos')e.preventDefault();
+ if(t.id==='ver-termos'||t.id==='ver-termos-ini'){e.preventDefault();if(t.id==='ver-termos-ini')return $('#d-termos').showModal()}
  if(aba()==='conta'&&await cliqueConta(t))return;
  if(t.dataset.desmatch){e.stopPropagation();const a=S.imoveis[t.dataset.desmatch];const antes=a.status;a.status='fila';a.ord=0;delete a.velho;salvar();render();return toast('Match desfeito: voltou para Navegar',()=>{a.status=antes;salvar();render()})}
  if(t.dataset.passa){const a=S.imoveis[t.dataset.passa];a.status='nao';a.decidido=agora();salvar();render();return toast('Movido para Recuperar',()=>{a.status='fila';salvar();render()})}
@@ -628,10 +707,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a[i
  if(t.dataset.hist!=null){rascunho=JSON.parse(JSON.stringify(S.historico[+t.dataset.hist].c));return render()}
  if(t.dataset.sug!=null){const x=sugBusca[+t.dataset.sug];if(x)adicionarLocal(x,true);return}
  if(t.id==='ir'){if(!c.locais.length){toast('Escolha pelo menos um lugar');return}
+  if(c.max_preco&&c.min_preco&&c.min_preco>c.max_preco){toast('O valor mínimo está maior que o máximo');return}
+  if(c.area_max&&c.area_min&&c.area_min>c.area_max){toast('O tamanho mínimo está maior que o máximo');return}
+  if(!c.max_preco)c.max_preco=50000;
   const mudou=JSON.stringify(c)!==JSON.stringify(S.criterios);S.criterios=c;rascunho=null;salvar();location.hash='#descobrir';if(mudou||!fila().length)buscar();else render()}});
 document.addEventListener('input',e=>{const c=rascunho,t=e.target;if(!c)return;
- if(t.id==='r-preco'){c.max_preco=+t.value;$('#v-preco').textContent=brl(c.max_preco)}
- if(t.id==='r-area'){c.area_min=+t.value;$('#v-area').textContent=c.area_min+' m²'}
+ if(['n-pmin','n-pmax','n-amin','n-amax'].includes(t.id)){const v=lerN(t.value);
+  if(t.id==='n-pmin'||t.id==='n-pmax'){const pos=t.value.length-t.selectionStart;t.value=v?fmtN(v):'';try{t.setSelectionRange(t.value.length-pos,t.value.length-pos)}catch(e){}}
+  ({'n-pmin':()=>c.min_preco=v,'n-pmax':()=>c.max_preco=v,'n-amin':()=>c.area_min=v,'n-amax':()=>c.area_max=v})[t.id]()}
  if(t.id==='c-soma')c.so_aluguel=!t.checked;
  if(t.id==='q-local'){const q=t.value.trim(),box=$('#sug');clearTimeout(tAuto);qAuto=q;if(q.length<2){box.hidden=true;return}
   box.innerHTML='<div class="sug-info">Procurando…</div>';box.hidden=false;
@@ -693,7 +776,7 @@ if(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase){try{sb=window.supab
   const r=await sb.auth.getUser();if(r.data&&r.data.user)aoEntrar(r.data.user);else{await sb.auth.signOut();user=null;marcaConta()}})}catch(e){sb=null}}
 if(voltaEmail&&/error_description/.test(location.hash)){history.replaceState(null,'',location.pathname+'#conta');setTimeout(()=>toast('O link expirou ou já foi usado. Peça um novo.'),300)}
 migrarCrit(S.criterios);(S.historico||[]).forEach(h=>migrarCrit(h.c));
-if(!S.criterios&&!location.hash)location.hash='#criterios';
+if(!S.criterios&&!location.hash)location.hash='#inicio';
 render();marcaEstado();
 acordar().then(ok=>{if(ok&&S.criterios&&(!fila().length||Date.now()-S.ultimaBusca>3*3600e3))buscar()});
 }

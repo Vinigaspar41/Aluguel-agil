@@ -242,6 +242,95 @@ def zonas_de(loc: Local) -> list[str]:
     return ZONAS_DA_CIDADE.get((loc.uf, norm(loc.cidade)), [])
 
 
+# ----------------------------------------------------------------------------
+# Anúncio
+# ----------------------------------------------------------------------------
+@dataclass
+class Anuncio:
+    fonte: str
+    id: str
+    bairro: str
+    endereco: str
+    area: Optional[float]
+    aluguel: Optional[float]
+    condominio: Optional[float] = None
+    iptu: Optional[float] = None
+    total_informado: Optional[float] = None
+    quartos: Optional[int] = None
+    banheiros: Optional[int] = None
+    vagas: Optional[int] = None
+    titulo: str = ""
+    link: str = ""
+    tipo: str = ""
+    municipio: str = ""
+    fotos: list = field(default_factory=list)
+    obs: str = ""
+    local_id: str = ""
+    outras_fontes: list = field(default_factory=list)  # [(fonte, link)]
+
+    @property
+    def total(self) -> Optional[float]:
+        if self.total_informado:
+            return self.total_informado
+        if self.aluguel is None:
+            return None
+        return self.aluguel + (self.condominio or 0) + (self.iptu or 0)
+
+    @property
+    def chave(self) -> str:
+        return f"{self.fonte}:{self.id}"
+
+    def para_dict(self) -> dict:
+        r = lambda v: round(v) if v else None  # noqa: E731
+        return {
+            "id": self.chave, "fonte": self.fonte, "portal": NOMES_FONTES.get(self.fonte, self.fonte),
+            "link": self.link, "bairro": self.bairro, "rua": self.endereco or "", "municipio": self.municipio,
+            "area": r(self.area), "quartos": self.quartos, "banheiros": self.banheiros, "vagas": self.vagas,
+            "aluguel": r(self.aluguel), "condominio": r(self.condominio), "iptu": r(self.iptu),
+            "total": r(self.total), "total_inclui_taxas": bool(self.total_informado),
+            "titulo": self.titulo, "tipo": self.tipo, "fotos": self.fotos[:12], "obs": self.obs,
+            "tambem_em": [{"fonte": f, "portal": NOMES_FONTES.get(f, f), "link": l} for f, l in self.outras_fontes],
+            "chave_imovel": [norm(self.bairro), round(self.area or 0), round((self.aluguel or 0) / 10)],
+            "local_id": self.local_id,
+        }
+
+
+# ----------------------------------------------------------------------------
+# HTTP
+# ----------------------------------------------------------------------------
+class Http:
+    def __init__(self):
+        try:
+            from curl_cffi import requests as creq
+            self.s = creq.Session(impersonate="chrome")
+            self.motor = "curl_cffi"
+        except ImportError:
+            import requests
+            self.s = requests.Session()
+            self.s.headers["User-Agent"] = UA
+            self.motor = "requests"
+        self.s.headers["Accept-Language"] = "pt-BR,pt;q=0.9,en;q=0.8"
+
+    def req(self, metodo, url, **kw):
+        kw.setdefault("timeout", 25)
+        r = self.s.request(metodo, url, **kw)
+        if r.status_code >= 400:
+            motivo = re.sub(r"\s+", " ", r.text or "")[:160]
+            raise RuntimeError(f"HTTP {r.status_code} — {motivo}")
+        return r
+
+
+# ----------------------------------------------------------------------------
+# ZAP e Viva Real (glue-api do Grupo OLX)
+# ----------------------------------------------------------------------------
+GLUE = {
+    "zap": ("https://glue-api.zapimoveis.com.br/v2/listings", ".zapimoveis.com.br", "https://www.zapimoveis.com.br"),
+    "vivareal": ("https://glue-api.vivareal.com/v2/listings", ".vivareal.com.br", "https://www.vivareal.com.br"),
+}
+TIPOS_OK_SLUG = re.compile(r"/imovel/aluguel-(apartamento|flat|cobertura)")
+TIPOS_OK_API = {"APARTMENT", "FLAT", "PENTHOUSE"}
+
+
 def _glue_local(loc: Local, sem_zona: bool = False) -> dict:
     base = {"addressCountry": "Brasil", "addressState": loc.estado or "", "addressCity": loc.cidade,
             "addressPointLat": loc.lat, "addressPointLon": loc.lon, "addressLocationId": loc.location_id}
@@ -316,7 +405,9 @@ def _buscar_glue(http, loc, f, fonte, max_paginas, pausa, sem_zona) -> list[Anun
     for pagina in range(max_paginas):
         params = {"business": "RENTAL", "listingType": "USED", "unitTypes": "APARTMENT",
                   "usageTypes": "RESIDENTIAL", "categoryPage": "RESULT", **_glue_local(loc, sem_zona),
-                  "priceMax": int(f["max_preco"]), "usableAreasMin": int(f["area_min"]),
+                  "priceMax": int(f["max_preco"]), "usableAreasMin": int(f.get("area_min") or 0),
+                  **({"priceMin": int(f["min_preco"] * 0.6)} if f.get("min_preco") else {}),
+                  **({"usableAreasMax": int(f["area_max"])} if f.get("area_max") else {}),
                   "size": tamanhos[0], "from": offset, "page": pagina + 1}
         while True:
             try:
@@ -582,7 +673,7 @@ def filtrar(anuncios: list[Anuncio], locais: list[Local], f: dict) -> tuple[list
         if COMPACTOS.search(norm(f"{a.tipo} {a.titulo} {a.link}")):
             desc["kitnet/estúdio/loft"] += 1
             continue
-        if a.area is None or a.area < f["area_min"]:
+        if a.area is None or a.area < (f.get("area_min") or 0) or (f.get("area_max") and a.area > f["area_max"]):
             desc["área"] += 1
             continue
         if f.get("quartos_min") and (a.quartos or 0) < int(f["quartos_min"]):
@@ -592,7 +683,7 @@ def filtrar(anuncios: list[Anuncio], locais: list[Local], f: dict) -> tuple[list
         if custo is None or (a.aluguel or 0) < ALUGUEL_MINIMO:
             desc["sem preço"] += 1
             continue
-        if custo > f["max_preco"]:
+        if custo > f["max_preco"] or custo < (f.get("min_preco") or 0):
             desc["acima do preço"] += 1
             continue
         ok.append(a)

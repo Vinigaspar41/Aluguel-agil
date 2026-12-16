@@ -54,7 +54,8 @@ def _limpar_antigos():
 
 
 def _consultar(fonte: str, loc: P.Local, filtros: dict) -> list:
-    chave = (fonte, loc.id, int(filtros["max_preco"]), int(filtros["area_min"]))
+    chave = (fonte, loc.id, int(filtros["max_preco"]), int(filtros["area_min"]), int(filtros.get("min_preco") or 0),
+             int(filtros.get("area_max") or 0))
     with _trava:
         hit = _cache.get(chave)
     if hit and time.time() - hit[0] < CACHE_TTL:
@@ -163,7 +164,8 @@ class Handler(SimpleHTTPRequestHandler):
         locais = [l for l in (P.local_de_dict(i) for i in (p.get("locais") or [])[:8]) if l]
         if not locais:
             return self._json(400, {"erro": "escolha pelo menos um local"})
-        filtros = {"max_preco": float(p.get("max_preco") or 4500), "area_min": float(p.get("area_min") or 30),
+        filtros = {"max_preco": float(p.get("max_preco") or 4500), "area_min": float(p.get("area_min") or 0),
+                   "min_preco": float(p.get("min_preco") or 0), "area_max": float(p.get("area_max") or 0),
                    "quartos_min": int(p.get("quartos_min") or 0), "so_aluguel": bool(p.get("so_aluguel"))}
         fontes = [f for f in (p.get("fontes") or ATIVAS) if f in ATIVAS] or ATIVAS
         _limpar_antigos()
