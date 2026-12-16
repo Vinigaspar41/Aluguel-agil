@@ -155,6 +155,7 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .sugs{display:grid;gap:8px}.sugs>span{font-size:13px;color:var(--mut)}
 .sugs .chip{border-style:dashed}
 .sug-info{padding:12px;color:var(--mut);font-size:14px}
+.osm{font-size:12px;color:var(--mut)}.osm a{color:inherit}
 .recentes button{border:0;background:var(--glow);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
 </style>
 
@@ -403,7 +404,7 @@ function telaCriterios(){const c=rascunho||(rascunho=migrarCrit(JSON.parse(JSON.
  const primeira=!S.criterios;
  return'<div class="crit"><h1>'+(apelido()?'Oi, '+esc(apelido())+'. ':'')+(primeira?'Seu próximo lar, <em>em poucos toques</em>':'Ajustar critérios')+'</h1>'+
  '<div class="bloco"><div class="rot">Onde?</div>'+(c.locais.length?'<div class="chips" id="sel">'+c.locais.map(l=>'<button class="chip on" data-tira="'+esc(l.id)+'" title="'+esc(l.sub||'')+'">'+esc(rotuloLocal(l))+'<svg class="i x"><use href="#i-x"/></svg></button>').join('')+'</div>':'')+
- '<div class="busca-local"><svg class="i"><use href="#i-mais"/></svg><input id="q-local" autocomplete="off" placeholder="'+(c.locais.length?'Adicionar outro lugar':'Cidade, bairro ou região. Ex.: Zona Sul, São Paulo')+'" aria-label="Buscar cidade, bairro ou região"><div class="sug" id="sug" hidden></div></div>'+
+ '<div class="busca-local"><svg class="i"><use href="#i-mais"/></svg><input id="q-local" autocomplete="off" placeholder="'+(c.locais.length?'Adicionar outro lugar':'Cidade, bairro ou região. Ex.: Zona Sul, São Paulo')+'" aria-label="Buscar cidade, bairro ou região"><div class="sug" id="sug" hidden></div></div><small class="osm">Locais: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>'+
  (rel.length?'<div class="sugs"><span>Talvez você goste também</span><div class="chips">'+rel.slice(0,8).map(x=>'<button class="chip" data-rel="'+esc(x.id)+'"><svg class="i x"><use href="#i-mais"/></svg>'+esc(rotuloLocal(x))+'</button>').join('')+'</div></div>':'')+'</div>'+
  '<div class="bloco"><div class="rot">Até quanto por mês? <b id="v-preco">'+brl(c.max_preco)+'</b></div><input type="range" id="r-preco" min="1000" max="15000" step="100" value="'+c.max_preco+'" aria-label="Preço máximo">'+
  '<label class="linha">Somar condomínio e IPTU no valor<span class="sw"><input type="checkbox" id="c-soma"'+(c.so_aluguel?'':' checked')+'><span></span></span></label></div>'+

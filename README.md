@@ -1,6 +1,6 @@
 # Aluguel Ágil
 
-Encontre apartamento para alugar no Rio **deslizando**, como no Tinder: os anúncios do
+Encontre apartamento para alugar em **qualquer cidade do Brasil** **deslizando**, como no Tinder: os anúncios do
 **ZAP Imóveis, Viva Real, QuintoAndar e OLX** aparecem um a um, com fotos, endereço e o custo
 completo do mês (aluguel + condomínio + IPTU). Curtiu? É um *match*. Depois é só marcar a visita,
 dar notas e fechar **no portal do anúncio**.
@@ -10,8 +10,8 @@ dar notas e fechar **no portal do anúncio**.
 
 ## Como funciona
 
-1. **Critérios**: escolha bairros, regiões (Zona Sul, Centro, Zona Norte, Zona Oeste) ou a cidade toda,
-   o valor máximo por mês, o tamanho e os quartos.
+1. **Critérios**: busque qualquer cidade, bairro ou região do Brasil (ex.: "Alto, Teresópolis", "Zona Sul, São Paulo").
+   O site sugere bairros vizinhos, a região e a cidade inteira. Depois, o valor máximo por mês, o tamanho e os quartos.
 2. **Descobrir**: arraste para a direita (quero) ou para a esquerda (passo). Toque na foto para ver as outras.
 3. **Matches**: os imóveis que você curtiu, ordenados pela sua nota.
 4. **Visitas**: sua agenda de visitas.
@@ -19,6 +19,11 @@ dar notas e fechar **no portal do anúncio**.
 
 O buscador junta os portais, filtra pelo preço total do mês, tira kitnets/estúdios/lofts e remove
 anúncios repetidos em mais de um site.
+
+## Locais
+
+A busca de locais usa o [Photon](https://photon.komoot.io) com dados do OpenStreetMap (© colaboradores do OpenStreetMap).
+Para uso comercial com muito tráfego, o ideal é hospedar uma instância própria do Photon.
 
 ## Estrutura
 
