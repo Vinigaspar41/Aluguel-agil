@@ -3,35 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aluguel Ágil</title>
-<meta name="description" content="Encontre apartamento para alugar no Rio deslizando: imóveis do ZAP Imóveis, Viva Real, QuintoAndar e OLX num lugar só. Dê match, organize as visitas e feche no portal do anúncio.">
-<meta name="theme-color" content="#ffc83d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffc83d'/%3E%3Cpath d='M16 34 32 20l16 14v14H16z' fill='%231d1a14'/%3E%3Crect x='28' y='38' width='8' height='10' fill='%23ffc83d'/%3E%3C/svg%3E">
+<title>Deu Lar · aluguel</title>
+<meta name="description" content="Deu Lar: encontre apartamento para alugar deslizando: imóveis do ZAP Imóveis, Viva Real, QuintoAndar e OLX num lugar só. Dê match, organize as visitas e feche no portal do anúncio.">
+<meta name="theme-color" content="#14306B">
+<meta property="og:title" content="Deu Lar · aluguel">
+<meta property="og:description" content="Os imóveis de aluguel do ZAP Imóveis, Viva Real e QuintoAndar num só lugar. Deslize, dê match e organize suas visitas.">
+<meta property="og:image" content="marca/compartilhar.png">
+<link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
+<link rel="icon" href="marca/icone.svg" type="image/svg+xml">
+<link rel="icon" href="marca/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
-/* VOICE: leve, caloroso, poucas palavras. IDEA: a luz amarela de uma janela acesa à noite — "tem casa aqui".
-   PICTURE: a pilha de cartas com a foto do imóvel. COLOUR: branco quente + amarelo de lâmpada, tinta café.
-   TYPE: Outfit. LAYOUT: menu lateral fino, cartas no centro; no celular, barra de abas embaixo. */
+/* VOICE: confiável e ágil, poucas palavras. IDEA: o telhado que avança (marca Deu Lar).
+   PICTURE: a pilha de cartas com a foto do imóvel. COLOUR: azul-marinho #14306B (confiança) + ciano #00B4D8 só em detalhes e botões.
+   TYPE: Inter (800 nos títulos). LAYOUT: menu lateral recolhível, cartas no centro. */
 :root{color-scheme:light dark;
- --bg:light-dark(#fffdf6,#16130e);--card:light-dark(#ffffff,#221e17);--ink:light-dark(#1d1a14,#f7f0e1);
- --mut:light-dark(#8a7f69,#b4a88f);--line:light-dark(#f1e8d4,#352f24);--sol:#ffc83d;--sol2:light-dark(#f0a800,#ffd45e);
- --glow:light-dark(#fff4c9,#3b311d);--sombra:0 18px 50px light-dark(rgba(120,90,20,.16),rgba(0,0,0,.5))}
+ --bg:light-dark(#f5f7fb,#0a1530);--card:light-dark(#ffffff,#111f43);--ink:light-dark(#0f2350,#eaf0fb);
+ --mut:light-dark(#4b5870,#a3b2cf);--line:light-dark(#e2e8f2,#213460);--sol:#00b4d8;--sol2:light-dark(#0092b3,#3fd0ee);
+ --glow:light-dark(#e3f6fb,#14335a);--azul:light-dark(#14306b,#ffffff);--sobre:#0b1d45;
+ --sombra:0 16px 44px light-dark(rgba(20,48,107,.13),rgba(0,0,0,.5))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--sol2);outline-offset:2px}
+h1,h2{color:var(--azul);letter-spacing:-.02em}
 svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="logo-s" viewBox="8 1 48 60"><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 38 L32 22 L50 38 M20 44 V56 H44 V44" stroke="currentColor"/><path d="M14 22 L32 6 L50 22" stroke="#00B4D8"/></g></symbol>
  <symbol id="i-cartas" viewBox="0 0 24 24"><rect x="6" y="3" width="13" height="17" rx="3"/><path d="M4 7v11a3 3 0 0 0 3 3h9"/></symbol>
  <symbol id="i-cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
@@ -54,15 +62,17 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .lado{position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);padding:18px 12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--bg);z-index:25;overflow:hidden}
 .topo-lado{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 14px}
 .marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:4px 6px;text-decoration:none;white-space:nowrap}
-.lamp{width:34px;height:34px;flex:none;border-radius:50%;background:var(--sol);display:grid;place-items:center;color:#1d1a14;box-shadow:0 0 0 6px var(--glow)}
-.lamp svg{width:19px;height:19px}
+.simb{width:30px;height:38px;flex:none;color:var(--azul)}
+.wm{display:grid;line-height:1}.wm b{font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--azul)}
+.wm small{font-size:10.5px;font-weight:600;letter-spacing:.32em;color:var(--mut);margin-top:3px;text-transform:lowercase}
 .ico{width:40px;height:40px;flex:none;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer}
 .ico:hover{background:var(--glow);color:var(--ink)}
 .nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;text-decoration:none;color:var(--mut);font-weight:500;min-height:46px;white-space:nowrap;position:relative}
 .nav:hover{color:var(--ink);background:color-mix(in srgb,var(--glow) 50%,transparent)}
-.nav[aria-current=page]{background:var(--glow);color:var(--ink)}
+.nav[aria-current=page]{background:var(--glow);color:var(--azul);font-weight:600}
+.nav[aria-current=page] svg{color:var(--sol2)}
 .nav .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.nav .n{margin-left:auto;flex:none;font-size:13px;font-weight:600;background:var(--sol);color:#1d1a14;border-radius:99px;padding:0 8px;min-width:22px;text-align:center}
+.nav .n{margin-left:auto;flex:none;font-size:13px;font-weight:600;background:var(--sol);color:var(--sobre);border-radius:99px;padding:0 8px;min-width:22px;text-align:center}
 .nav .n:empty{display:none}
 .lado .pe{margin-top:auto;display:grid;gap:12px}
 .lado .info-pe{font-size:12.5px;color:var(--mut);padding:0 8px;display:grid;gap:8px}
@@ -76,7 +86,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .estado i{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}
 .estado.ok i{background:#3fb56b}.estado.liga i{background:var(--sol2);animation:pis 1s infinite alternate}
 @keyframes pis{to{opacity:.3}}
-.app.recolhido .t,.app.recolhido .info-pe,.app.recolhido .marca span:not(.lamp){display:none}
+.app.recolhido .t,.app.recolhido .info-pe,.app.recolhido .marca .wm{display:none}
 .app.recolhido .topo-lado{flex-direction:column;gap:10px}
 .app.recolhido .nav{justify-content:center;padding:11px 0}
 .app.recolhido .nav .n{position:absolute;top:4px;right:6px;font-size:11px;min-width:18px;padding:0 5px}
@@ -90,8 +100,8 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
  .app,.app.recolhido{grid-template-columns:1fr}
  .lado{position:fixed;left:0;top:0;bottom:0;width:min(290px,84vw);transform:translateX(-105%);transition:transform .25s;box-shadow:var(--sombra);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
  .app.aberto .lado{transform:none}
- .app.aberto .veu{display:block;position:fixed;inset:0;background:rgba(25,20,10,.35);z-index:24}
- .app.recolhido .t,.app.recolhido .info-pe,.app.recolhido .marca span:not(.lamp){display:revert}
+ .app.aberto .veu{display:block;position:fixed;inset:0;background:rgba(8,20,50,.4);z-index:24}
+ .app.recolhido .t,.app.recolhido .info-pe,.app.recolhido .marca .wm{display:revert}
  .app.recolhido .topo-lado{flex-direction:row}.app.recolhido .nav{justify-content:flex-start;padding:11px 14px}
  .app.recolhido .nav .n{position:static;margin-left:auto}.app.recolhido .perfil{justify-content:flex-start;border:1px solid var(--line);background:var(--card)}
  main{padding:12px 14px calc(20px + env(safe-area-inset-bottom))}
@@ -101,7 +111,7 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
 </style>
 <div class="app" id="app">
  <nav class="lado" aria-label="Menu">
-  <div class="topo-lado"><a class="marca" href="#inicio"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span><span>Aluguel Ágil</span></a>
+  <div class="topo-lado"><a class="marca" href="#inicio" aria-label="Deu Lar, página inicial"><svg class="simb" aria-hidden="true"><use href="#logo-s"/></svg><span class="wm"><b>Deu Lar</b><small>aluguel</small></span></a>
    <button class="ico" id="b-recolhe" aria-label="Recolher menu" title="Recolher menu"><svg class="i"><use href="#i-painel"/></svg></button></div>
   <a class="nav" href="#itens" title="Itens encontrados"><svg class="i"><use href="#i-lista"/></svg><span class="t">Itens encontrados</span><span class="n" id="n-itens"></span></a>
   <a class="nav" href="#descobrir" title="Navegar"><svg class="i"><use href="#i-cartas"/></svg><span class="t">Navegar</span></a>
@@ -115,7 +125,7 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
  </nav>
  <div class="veu" id="veu"></div>
  <main>
-  <div class="topo-m"><button class="ico" id="b-menu" aria-label="Abrir menu"><svg class="i"><use href="#i-menu"/></svg></button><a class="marca" href="#inicio"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a><div class="estado" id="estado-m"><i></i></div></div>
+  <div class="topo-m"><button class="ico" id="b-menu" aria-label="Abrir menu"><svg class="i"><use href="#i-menu"/></svg></button><a class="marca" href="#inicio" aria-label="Deu Lar, página inicial"><svg class="simb" aria-hidden="true"><use href="#logo-s"/></svg><span class="wm"><b>Deu Lar</b><small>aluguel</small></span></a><div class="estado" id="estado-m"><i></i></div></div>
   <section id="tela" aria-live="polite"></section>
  </main>
 </div>
@@ -123,14 +133,14 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
 <style>
 .crit{max-width:620px;margin:3vh auto 0;display:grid;gap:26px}
 .crit h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
-.crit h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--sol) 58%);padding:0 4px}
+.crit h1 em{font-style:normal;color:var(--sol2)}
 .bloco{display:grid;gap:10px}
 .bloco>label,.rot{font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .rot b{font-size:22px;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
 .chip:hover{border-color:var(--sol2)}
-.chip.on{background:var(--sol);border-color:var(--sol);color:#1d1a14}
+.chip.on{background:var(--sol);border-color:var(--sol);color:var(--sobre)}
 .chip .x{width:16px;height:16px}
 .busca-local{position:relative}
 .busca-local input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px 0 44px;font-size:16px}
@@ -148,8 +158,9 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .sw input:checked+span{background:var(--sol2)}.sw input:checked+span::after{left:21px}
 .btn{min-height:48px;padding:0 22px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--sol2)}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);min-height:56px;font-size:17px}
-.btn.sol{background:var(--sol);border-color:var(--sol);color:#1d1a14}
+.btn.pri{background:var(--azul);color:light-dark(#fff,#0b1d45);border-color:var(--azul);min-height:56px;font-size:17px}
+.btn.pri:hover{background:light-dark(#1b3f8a,#dbe6f7)}
+.btn.sol{background:var(--sol);border-color:var(--sol);color:var(--sobre)}
 .btn.min{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
 .recentes{display:flex;flex-wrap:wrap;gap:6px}
 .faixa{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
@@ -182,7 +193,7 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .dots{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px}
 .dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.45)}
 .dots i.on{background:#fff}
-.portal{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);color:#1d1a14;border-radius:99px;padding:5px 12px 5px 8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.portal{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);color:var(--sobre);border-radius:99px;padding:5px 12px 5px 8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
 .portal i{width:10px;height:10px;border-radius:50%}
 .selo{position:absolute;top:34px;padding:6px 14px;border:3px solid;border-radius:10px;font-weight:800;font-size:26px;letter-spacing:.04em;opacity:0;transform:rotate(-12deg)}
 .selo.sim{left:20px;color:var(--sol);border-color:var(--sol)}
@@ -198,14 +209,14 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .circ{width:64px;height:64px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sombra);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
 .circ:active{transform:scale(.92)}
 .circ svg{width:28px;height:28px;stroke-width:2.6}
-.circ.sim{background:var(--sol);color:#1d1a14}
-.circ.sim svg{fill:#1d1a14;stroke:#1d1a14}
+.circ.sim{background:var(--sol);color:var(--sobre)}
+.circ.sim svg{fill:var(--sobre);stroke:var(--sobre)}
 .circ.pq{width:46px;height:46px}.circ.pq svg{width:20px;height:20px}
 .ver{min-height:46px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:99px;padding:0 16px;border:1.5px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
 @media(max-width:820px){.acoes{gap:10px}.circ{width:56px;height:56px}.circ.pq{width:42px;height:42px}.ver{padding:0 12px}.ver .lg{display:none}}
 .esperando{position:absolute;inset:0;border-radius:24px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut)}
 .esperando h2{color:var(--ink);margin:14px 0 6px;font-size:22px}
-.luz{width:70px;height:70px;border-radius:50%;background:var(--sol);margin:0 auto;box-shadow:0 0 0 12px var(--glow),0 0 60px var(--sol);animation:luz 1.6s ease-in-out infinite alternate;display:grid;place-items:center;color:#1d1a14}
+.luz{width:70px;height:70px;border-radius:50%;background:var(--sol);margin:0 auto;box-shadow:0 0 0 12px var(--glow),0 0 60px var(--sol);animation:luz 1.6s ease-in-out infinite alternate;display:grid;place-items:center;color:var(--sobre)}
 @keyframes luz{from{box-shadow:0 0 0 6px var(--glow),0 0 20px var(--sol)}}
 .prog{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:13px}
 .prog span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
@@ -225,7 +236,7 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .mini .foto{aspect-ratio:4/3;flex:none}
 .mini .info{padding:10px 14px 14px}
 .mini .preco{font-size:21px}
-.nota{position:absolute;top:10px;right:10px;background:var(--sol);color:#1d1a14;border-radius:10px;padding:2px 9px;font-weight:800}
+.nota{position:absolute;top:10px;right:10px;background:var(--sol);color:var(--sobre);border-radius:10px;padding:2px 9px;font-weight:800}
 .tagv{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);background:var(--glow);border-radius:8px;padding:2px 8px;margin-top:4px;width:max-content}
 .tagv svg{width:14px;height:14px}
 .vazio{border:2px dashed var(--line);border-radius:20px;padding:44px 20px;text-align:center;color:var(--mut);display:grid;gap:12px;justify-items:center}
@@ -240,12 +251,12 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 
 <style>
 dialog{border:0;padding:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(560px,96vw);max-height:92dvh;box-shadow:var(--sombra)}
-dialog::backdrop{background:rgba(25,20,10,.45)}
+dialog::backdrop{background:rgba(8,20,50,.5)}
 .det .fotos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4/3;background:var(--glow)}
 .det .fotos>*{flex:0 0 100%;scroll-snap-align:start;position:relative}
 .det .fotos img{width:100%;height:100%;object-fit:cover}
 .det .corpo{padding:18px 20px 22px;display:grid;gap:16px}
-.det .fechar{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1d1a14;display:grid;place-items:center;cursor:pointer;z-index:2}
+.det .fechar{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--sobre);display:grid;place-items:center;cursor:pointer;z-index:2}
 .tab-precos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tab-precos div{background:var(--glow);border-radius:12px;padding:8px 10px}
 .tab-precos small{display:block;color:var(--mut);font-size:12px}
@@ -264,19 +275,19 @@ dialog::backdrop{background:rgba(25,20,10,.45)}
 @media(max-width:820px){#toast{bottom:calc(20px + env(safe-area-inset-bottom))}}
 #toast button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600}
 .match{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
-.match span{font-size:clamp(44px,9vw,84px);font-weight:800;color:var(--sol);text-shadow:0 4px 30px rgba(255,200,61,.6);animation:pop .9s ease forwards}
+.match span{font-size:clamp(44px,9vw,84px);font-weight:800;color:var(--sol);text-shadow:0 4px 30px rgba(0,180,216,.5);animation:pop .9s ease forwards}
 @keyframes pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.08);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
 </style>
 
 <style>
-.qtd{display:inline-grid;place-items:center;min-width:36px;height:30px;border-radius:99px;background:var(--sol);color:#1d1a14;font-size:16px;padding:0 10px;vertical-align:middle}
+.qtd{display:inline-grid;place-items:center;min-width:36px;height:30px;border-radius:99px;background:var(--sol);color:var(--sobre);font-size:16px;padding:0 10px;vertical-align:middle}
 .busc{color:var(--sol2);font-weight:600}
 .item[data-det]{cursor:pointer}
 .item.int{grid-template-columns:76px minmax(0,1fr) auto auto}
 .meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .tagv.sem{color:var(--mut);background:transparent;border:1px dashed var(--line)}
 .tagv.passou{opacity:.6}
-.nota-l{font-weight:800;border-radius:8px;padding:1px 9px;color:#1d1a14;font-size:14px}
+.nota-l{font-weight:800;border-radius:8px;padding:1px 9px;color:var(--sobre);font-size:14px}
 .nota-l.sem{font-weight:500;color:var(--mut);background:var(--glow)}
 @media(max-width:700px){.item.int{grid-template-columns:64px minmax(0,1fr)}.item.int .th{width:64px;height:54px}.item.int .meta{grid-column:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}.item.int>.btn{grid-column:1/-1}}
 .conta-tela{max-width:560px;display:grid;gap:16px}
@@ -296,44 +307,32 @@ dialog::backdrop{background:rgba(25,20,10,.45)}
 .app.pagina-ini{grid-template-columns:1fr}
 .app.pagina-ini .lado,.app.pagina-ini .topo-m{display:none}
 .app.pagina-ini main{padding:0}
-.ini{max-width:1180px;margin:0 auto;padding:18px clamp(16px,4vw,48px) 48px}
-.ini-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px}
+.ini{min-height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:18px clamp(18px,4vw,48px) 22px}
+.ini-topo{display:flex;align-items:center;justify-content:space-between}
 .ini-topo .marca{padding:0}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(20px,5vw,56px) 0 clamp(28px,5vw,56px)}
-.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.02;margin:0 0 18px;font-weight:800;text-wrap:balance}
-.hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,var(--sol) 60%);padding:0 4px}
-.hero p{font-size:clamp(17px,2vw,20px);color:var(--mut);margin:0 0 26px;max-width:34em}
-.hero-txt>small{display:block;margin-top:14px;color:var(--mut);font-size:14px}
-.hero-vis{position:relative;height:clamp(380px,46vw,500px);display:grid;place-items:center}
-.hero-vis::before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%)}
-.mock{position:absolute;width:min(300px,78%);height:78%;border-radius:24px;background:var(--card);box-shadow:var(--sombra)}
-.m3{transform:rotate(9deg) translate(26px,8px);opacity:.55}.m2{transform:rotate(4deg) translate(12px,4px);opacity:.8}
-.m1{transform:rotate(-3deg);display:flex;flex-direction:column;overflow:hidden;animation:balanca 5s ease-in-out infinite}
-@keyframes balanca{50%{transform:rotate(-1deg) translateY(-6px)}}
-.mfoto{position:relative;flex:1;overflow:hidden}.mfoto svg{width:100%;height:100%;display:block}
-.mfoto .selo{top:20px;left:16px;font-size:20px}
-.minfo{padding:12px 16px 16px;display:grid;gap:2px}.minfo b{font-size:24px}.minfo small{font-size:13px;color:var(--mut);font-weight:500}
-.minfo span{font-size:13px;color:var(--mut)}.minfo .mtag{margin-top:6px;color:var(--ink);background:var(--glow);border-radius:8px;padding:2px 9px;width:max-content}
-.mbtns{position:absolute;bottom:2%;display:flex;gap:16px}
-.mbtns span{width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:var(--sombra);display:grid;place-items:center;font-size:20px;font-weight:800}
-.mbtns .sim{background:var(--sol);color:#1d1a14}
-.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:8px 0 32px}
-.passo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:8px;align-content:start}
-.passo p{margin:0;color:var(--mut);font-size:15px}
-.pico{width:44px;height:44px;border-radius:14px;background:var(--glow);display:grid;place-items:center;color:var(--ink)}
-.faixa-ini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;background:var(--ink);color:var(--bg);border-radius:24px;padding:clamp(22px,4vw,36px)}
-.faixa-ini b{font-size:18px;display:block;margin-bottom:6px;color:var(--sol)}
-.faixa-ini p{margin:0;opacity:.85;font-size:15px}
-.cta-fim{text-align:center;padding:48px 0 8px;display:grid;justify-items:center;gap:16px}
-.cta-fim h2{font-size:clamp(26px,4vw,38px);margin:0}
-.cta-fim p{color:var(--mut);font-size:14px;max-width:40em;margin:6px 0 0}.cta-fim a:not(.btn){color:inherit}
-@media(max-width:860px){.hero{grid-template-columns:1fr}.hero-vis{height:400px;order:-1}.passos{grid-template-columns:repeat(2,minmax(0,1fr))}.faixa-ini{grid-template-columns:1fr}}
-@media(max-width:520px){.passos{grid-template-columns:1fr}.hero-vis{height:360px}.hero .fila-btn .btn{flex:1}}
+.mini-av{width:24px;height:24px;font-size:12px;margin-left:-4px}
+.ini-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(28px,6vh,72px) 0}
+.ini-simb{width:72px;height:90px;color:var(--azul);margin-bottom:22px}
+.ini-simb .tel{animation:sobe 2.6s cubic-bezier(.3,.7,.2,1) infinite}
+@keyframes sobe{0%,100%{transform:translateY(0)}45%{transform:translateY(-5px)}}
+.ini-hero h1{font-size:clamp(38px,6.4vw,68px);line-height:1.04;letter-spacing:-.03em;margin:0 0 18px;font-weight:800;color:var(--azul);text-wrap:balance}
+.ini-hero h1 span{color:var(--sol2)}
+.ini-hero p{font-size:clamp(16px,2vw,19px);color:var(--mut);margin:0 0 30px;max-width:30em}
+.ini-cta .btn{min-width:150px}
+.ini-busca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 16px 22px;width:min(640px,100%);box-shadow:var(--sombra)}
+.ini-busca small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sol2)}
+.ini-busca b{display:block;font-size:17px;color:var(--azul);margin:2px 0}
+.ini-busca span{font-size:14px;color:var(--mut)}
+.ini-busca .btn.pri{min-height:48px;font-size:16px}
+.ini-pontos{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;padding:0;margin:30px 0 0;color:var(--mut);font-size:14px}
+.ini-pontos li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sol);margin-right:8px;vertical-align:middle}
+.ini-pe{text-align:center;font-size:13px;color:var(--mut)}.ini-pe a{color:inherit}
+@media(max-width:520px){.ini-busca{padding:16px}.ini-busca .fila-btn{width:100%}.ini-busca .btn{flex:1}.ini-cta{width:100%}.ini-cta .btn{flex:1;min-width:0}}
 </style>
 <dialog id="d-det" class="det"></dialog>
 <dialog id="d-termos"><div class="conta termos"><h2>Termos de Uso e Política de Privacidade</h2><p class="sub">Versão de 11/12/2026 · Responsável: Vinicius Gaspar</p>
-<h3>1. O que é o Aluguel Ágil</h3><p>O Aluguel Ágil é uma ferramenta gratuita que reúne anúncios públicos de apartamentos para alugar publicados em portais como ZAP Imóveis, Viva Real e QuintoAndar, para ajudar você a filtrar, comparar e organizar suas visitas. O Aluguel Ágil não é imobiliária, não intermedia locações, não cobra comissão e não tem vínculo com os portais ou anunciantes.</p>
-<h3>2. Responsabilidade pelos anúncios</h3><p>Fotos, preços, endereços e demais informações dos imóveis são de responsabilidade de quem os anunciou no portal de origem. Podemos exibir dados desatualizados ou incompletos. Antes de qualquer decisão, confirme tudo no anúncio original e com o anunciante. O contato, a visita e a contratação acontecem fora do Aluguel Ágil, por sua conta e risco. Desconfie de pedidos de pagamento antecipado.</p>
+<h3>1. O que é o Deu Lar</h3><p>O Deu Lar é uma ferramenta gratuita que reúne anúncios públicos de apartamentos para alugar publicados em portais como ZAP Imóveis, Viva Real e QuintoAndar, para ajudar você a filtrar, comparar e organizar suas visitas. O Deu Lar não é imobiliária, não intermedia locações, não cobra comissão e não tem vínculo com os portais ou anunciantes.</p>
+<h3>2. Responsabilidade pelos anúncios</h3><p>Fotos, preços, endereços e demais informações dos imóveis são de responsabilidade de quem os anunciou no portal de origem. Podemos exibir dados desatualizados ou incompletos. Antes de qualquer decisão, confirme tudo no anúncio original e com o anunciante. O contato, a visita e a contratação acontecem fora do Deu Lar, por sua conta e risco. Desconfie de pedidos de pagamento antecipado.</p>
 <h3>3. Sua conta</h3><p>Para criar uma conta você precisa ter 18 anos ou mais e informar dados verdadeiros. Você é responsável por manter sua senha em segredo e por tudo que for feito com a sua conta.</p>
 <h3>4. Dados que coletamos e por quê</h3><p>Coletamos nome completo, como você prefere ser chamado, e-mail e as informações que você mesmo registra (critérios de busca, imóveis de interesse, notas, datas de visita e observações). Usamos esses dados apenas para identificar você, personalizar o atendimento e guardar sua busca entre aparelhos. A base legal é a execução deste serviço que você solicitou (LGPD, art. 7º, V). Não vendemos nem compartilhamos seus dados para publicidade.</p>
 <h3>5. Onde os dados ficam</h3><p>Os dados da conta ficam armazenados no Supabase, provedor de banco de dados e autenticação, com acesso restrito ao seu próprio usuário. Uma cópia fica no seu navegador para o site funcionar mais rápido.</p>
@@ -508,31 +507,21 @@ function ligarGestos(){const el=document.querySelector('.carta.topo');if(!el)ret
  el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta)}
 
 /* ---- página inicial ---- */
-function telaInicio(){const tem=!!S.criterios;
- const passos=[['i-mais','Diga onde e quanto','Qualquer cidade, bairro ou região do Brasil, com o valor que cabe no seu bolso.'],
-  ['i-cartas','Deslize os imóveis','Um por vez, com fotos e o custo real do mês. Direita é interesse, esquerda é passo.'],
-  ['i-cal','Organize as visitas','Marque data e hora, dê notas e veja os melhores primeiro.'],
-  ['i-ext','Feche no portal','O contato e o aluguel acontecem no anúncio original.']];
+function telaInicio(){const c=S.criterios,nm=matches().length,nf=fila().length;
+ const prox=matches().filter(a=>a.visita&&new Date(a.visita)>=new Date()).sort((a,b)=>String(a.visita).localeCompare(String(b.visita)))[0];
+ const ola=user&&apelido();
  return'<div class="ini">'+
- '<header class="ini-topo"><a class="marca" href="#inicio"><span class="lamp"><svg class="i"><use href="#i-casa"/></svg></span>Aluguel Ágil</a>'+
-  '<a class="btn min" href="#conta">'+(user?esc(apelido()||'Minha conta'):'Entrar')+'</a></header>'+
- '<section class="hero"><div class="hero-txt"><h1>Seu próximo aluguel, <em>em poucos toques</em></h1>'+
-  '<p>Os apartamentos do ZAP Imóveis, Viva Real e QuintoAndar num lugar só. Você desliza, dá match e organiza as visitas.</p>'+
-  '<div class="fila-btn"><a class="btn pri" href="#'+(tem?'descobrir':'criterios')+'">'+(tem?'Continuar de onde parei':'Começar agora')+'</a>'+
-  (user?'':'<a class="btn" href="#conta">Criar conta grátis</a>')+'</div><small>Grátis · todo o Brasil · sem anúncios repetidos</small></div>'+
-  '<div class="hero-vis" aria-hidden="true"><div class="mock m3"></div><div class="mock m2"></div><div class="mock m1">'+
-   '<div class="mfoto"><svg viewBox="0 0 200 140"><defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a4a"/><stop offset="1" stop-color="#4a3f5c"/></linearGradient></defs><rect width="200" height="140" fill="url(#ceu)"/><circle cx="160" cy="28" r="10" fill="#fff4c9"/><rect x="40" y="40" width="120" height="100" fill="#3a3430"/><g fill="#ffc83d">'+
-   [[52,52],[82,52],[112,52],[142,52],[52,80],[112,80],[82,108],[142,108]].map(([x,y])=>'<rect x="'+(x-4)+'" y="'+y+'" width="14" height="18" rx="1.5"/>').join('')+
-   '</g><g fill="#5a5048">'+[[82,80],[142,80],[52,108],[112,108]].map(([x,y])=>'<rect x="'+(x-4)+'" y="'+y+'" width="14" height="18" rx="1.5"/>').join('')+'</g></svg>'+
-   '<span class="portal"><i style="background:#ff7a1a"></i>Anúncio do ZAP Imóveis</span><span class="selo sim" style="opacity:1">QUERO</span></div>'+
-   '<div class="minfo"><b>R$ 3.200<small> /mês</small></b><span>Aluguel + condomínio + IPTU</span><span class="mtag">62 m² · 2 quartos</span></div></div>'+
-   '<div class="mbtns"><span>✕</span><span class="sim">♥</span></div></div></section>'+
- '<section class="passos">'+passos.map((p,i)=>'<div class="passo"><span class="pico"><svg class="i"><use href="#'+p[0]+'"/></svg></span><b>'+(i+1)+'. '+p[1]+'</b><p>'+p[2]+'</p></div>').join('')+'</section>'+
- '<section class="faixa-ini"><div><b>O preço que você vai pagar de verdade</b><p>A gente soma aluguel, condomínio e IPTU antes de mostrar.</p></div>'+
-  '<div><b>Um imóvel, uma carta</b><p>Anunciado em mais de um site? Aparece uma vez só.</p></div>'+
-  '<div><b>Tudo salvo na sua conta</b><p>Seus interesses e visitas em qualquer aparelho.</p></div></section>'+
- '<section class="cta-fim"><h2>Bora achar seu próximo lar?</h2><a class="btn pri" href="#'+(tem?'descobrir':'criterios')+'">'+(tem?'Voltar para os imóveis':'Começar agora')+'</a>'+
-  '<p>O Aluguel Ágil não é imobiliária e não cobra comissão: cada imóvel leva ao anúncio original no portal. <a href="#" id="ver-termos-ini">Termos e privacidade</a></p></section></div>'}
+ '<header class="ini-topo"><a class="marca" href="#inicio" aria-label="Deu Lar"><svg class="simb" aria-hidden="true"><use href="#logo-s"/></svg><span class="wm"><b>Deu Lar</b><small>aluguel</small></span></a>'+
+  '<a class="btn min" href="#conta">'+(user?'<span class="av mini-av">'+esc((ola||user.email)[0].toUpperCase())+'</span>'+esc(ola||'Minha conta'):'Entrar')+'</a></header>'+
+ '<section class="ini-hero"><svg class="ini-simb" viewBox="8 1 48 60" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 38 L32 22 L50 38 M20 44 V56 H44 V44" stroke="currentColor"/><path class="tel" d="M14 22 L32 6 L50 22" stroke="#00B4D8"/></g></svg>'+
+  '<h1>'+(ola?'Oi, '+esc(ola)+'.<br><span>Bora achar seu lar?</span>':'Seu próximo lar,<br><span>sem perder tempo.</span>')+'</h1>'+
+  '<p>Os aluguéis do ZAP Imóveis, Viva Real e QuintoAndar num só lugar. Você desliza, dá match e organiza as visitas.</p>'+
+  (c?'<div class="ini-busca"><div><small>Sua busca</small><b>'+esc(resumoCrit(c))+'</b>'+
+    (nf||nm||prox?'<span>'+[nf?nf+' para ver':'',nm?nm+' interessado'+(nm>1?'s':''):'',prox?'visita '+esc(quando(prox.visita)):''].filter(Boolean).join(' · ')+'</span>':'')+'</div>'+
+    '<div class="fila-btn"><a class="btn pri" href="#descobrir">Continuar</a><a class="btn" href="#criterios">Ajustar</a></div></div>'
+   :'<div class="fila-btn ini-cta"><a class="btn pri" href="#criterios">Começar</a>'+(user?'':'<a class="btn" href="#conta">Criar conta</a>')+'</div>')+
+  '<ul class="ini-pontos"><li>Todo o Brasil</li><li>Preço real do mês</li><li>Sem anúncios repetidos</li></ul></section>'+
+ '<footer class="ini-pe">O Deu Lar não é imobiliária nem cobra comissão: cada imóvel leva ao anúncio original no portal. <a href="#" id="ver-termos-ini">Termos e privacidade</a></footer></div>'}
 
 /* ---- itens encontrados ---- */
 let ordemI='preco';

@@ -1,11 +1,11 @@
-# Aluguel Ágil
+# Deu Lar · aluguel
 
 Encontre apartamento para alugar em **qualquer cidade do Brasil** **deslizando**, como no Tinder: os anúncios do
 **ZAP Imóveis, Viva Real, QuintoAndar e OLX** aparecem um a um, com fotos, endereço e o custo
 completo do mês (aluguel + condomínio + IPTU). Curtiu? É um *match*. Depois é só marcar a visita,
 dar notas e fechar **no portal do anúncio**.
 
-> O Aluguel Ágil não hospeda anúncios: cada carta mostra de qual portal ela veio e leva o
+> O Deu Lar não hospeda anúncios: cada carta mostra de qual portal ela veio e leva o
 > interessado direto para o anúncio original, onde acontece o contato com o anunciante.
 
 ## Como funciona
