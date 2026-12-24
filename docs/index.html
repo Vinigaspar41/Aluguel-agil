@@ -107,7 +107,8 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
  main{padding:12px 14px calc(20px + env(safe-area-inset-bottom))}
  .topo-m{display:flex}
 }
-.ver .sm{display:none}@media(max-width:820px){.ver .sm{display:inline}}
+.ver .sm{display:none}
+.item b .bai i{font-style:normal}@media(max-width:620px){.item b .bai{display:block;font-weight:600}.item b .bai i{display:none}}@media(max-width:820px){.ver .sm{display:inline}}
 </style>
 <div class="app" id="app">
  <nav class="lado" aria-label="Menu">
@@ -405,8 +406,7 @@ let online=null,job=null,tPoll=0,ATIVAS=['zap','vivareal'];
 function marcaEstado(){for(const el of[$('#estado'),$('#estado-m')]){el.className='estado '+(online?'ok':online===false?'':'liga');
  const s=el.querySelector('span');if(s)s.textContent=online?'Buscador ligado':online===false?'Buscador fora do ar':'Ligando o buscador…'}}
 async function acordar(){const t0=Date.now();
- while(Date.now()-t0<95000){try{const r=await fetch(API+'/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.fontes&&Object.keys(d.fontes).length){ATIVAS=Object.keys(d.fontes);
-   const n=ATIVAS.map(f=>(PORTAIS[f]||[f])[0]);$('#fontes-txt').textContent='Imóveis do '+(n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])+'. O contato e o aluguel são feitos no portal de cada anúncio.'}
+ while(Date.now()-t0<95000){try{const r=await fetch(API+'/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.fontes&&Object.keys(d.fontes).length){ATIVAS=Object.keys(d.fontes);if(olxExt()&&!ATIVAS.includes('olx'))ATIVAS.push('olx');textoFontes()}
   online=true;marcaEstado();return true}}catch(e){}
   await new Promise(r=>setTimeout(r,4000))}
  online=false;marcaEstado();return false}
@@ -423,8 +423,61 @@ async function poll(){clearTimeout(tPoll);if(!job||!job.id)return;
   Object.assign(job,{status:d.status,resumo:d.resumo,feitos:d.feitos,total:d.total,erros:d.erros});job.novos+=novos;
   if(d.status==='pronto'){S.ultimaBusca=Date.now();S.historico=[{c:S.criterios,em:agora(),n:(d.anuncios||[]).length},...S.historico.filter(h=>JSON.stringify(h.c)!==JSON.stringify(S.criterios))].slice(0,8)}
   salvar();if(aba()!=='descobrir'||!document.querySelector('.carta.topo')||(d.status==='pronto'&&!fila().length))render(true);else{contadores();if(!document.querySelector('.carta.atras')&&fila()[1])render(true)}
-  if(d.status!=='pronto')tPoll=setTimeout(poll,1600);else job.fim=true}
+  if(d.status!=='pronto')tPoll=setTimeout(poll,1600);
+  else if(olxExt()&&!job.olx){job.status='olx';try{await buscarOLX(d.anuncios)}catch(e){job.olx={erro:String(e.message||e)}}job.fim=true;salvar();render(true)}
+  else job.fim=true}
  catch(e){job={status:'erro',msg:e.message};Object.values(S.imoveis).forEach(x=>delete x.velho);render()}}
+function nomesFontes(){const n=ATIVAS.map(f=>(PORTAIS[f]||[f])[0]);return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0]}
+function textoFontes(){const n=ATIVAS.map(f=>(PORTAIS[f]||[f])[0]);const el=$('#fontes-txt');if(el)el.textContent='Imóveis do '+(n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0])+'. O contato e o aluguel são feitos no portal de cada anúncio.'}
+
+/* ===== OLX: a busca roda no navegador da pessoa, pela extensão "Deu Lar · OLX" ===== */
+const olxExt=()=>document.documentElement.dataset.deularOlx||'';
+let olxSeq=0;const olxPend={};
+window.addEventListener('message',e=>{if(e.source!==window||!e.data)return;const d=e.data;
+ if(d.deular==='olx-pronta'){if(!ATIVAS.includes('olx')){ATIVAS.push('olx');textoFontes()}if(typeof render==='function'&&S)render(true)}
+ if(d.deular==='olx-resposta'&&olxPend[d.id]){olxPend[d.id](d);delete olxPend[d.id]}});
+function olxPagina(url){return new Promise(res=>{const id=++olxSeq;olxPend[id]=res;window.postMessage({deular:'olx-pedido',id,url},location.origin);
+ setTimeout(()=>{if(olxPend[id]){delete olxPend[id];res({ok:false,erro:'tempo esgotado'})}},30000)})}
+const slugOlx=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+function extrairOlx(html){const re=/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;let m,t='';
+ while((m=re.exec(html)))try{t+=JSON.parse(m[1])}catch(e){}
+ const k=t.indexOf('"ads":[');if(k<0)return null;let d=0,str=false,esc=false;
+ for(let j=k+6;j<t.length;j++){const c=t[j];if(str){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')str=false;continue}
+  if(c==='"')str=true;else if(c==='['||c==='{')d++;else if(c===']'||c==='}'){if(--d===0){try{return JSON.parse(t.slice(k+6,j+1))}catch(e){return null}}}}
+ return null}
+const numBR=s=>{const m=String(s??'').replace(/\./g,'').match(/\d+/);return m?+m[0]:null};
+const COMPACTO=/kitnet|kitchenette|conjugad|studio|st[uú]dio|loft|quarto|vaga|temporada/i;
+function anuncioOlx(ad,loc){const P={};for(const p of ad.properties||[])P[p.name]=p.value;
+ const tipo=P.real_estate_type||'';if(!/^aluguel/i.test(tipo)||COMPACTO.test(tipo+' '+(ad.subject||'')))return null;
+ const aluguel=numBR(ad.priceValue||ad.price);if(!aluguel||aluguel<300)return null;
+ const L=ad.locationDetails||{};const area=numBR(P.size),cond=numBR(P.condominio),iptu=numBR(P.iptu);
+ const bairro=L.neighbourhood||'',muni=L.municipality||'';
+ return{id:'olx:'+ad.listId,fonte:'olx',portal:'OLX',link:ad.url,bairro,rua:'',municipio:muni,area,quartos:numBR(P.rooms),banheiros:numBR(P.bathrooms),vagas:numBR(P.garage_spaces),
+  aluguel,condominio:cond,iptu,total:aluguel+(cond||0)+(iptu||0),total_inclui_taxas:false,titulo:ad.subject||'',tipo,
+  fotos:(ad.images||[]).map(i=>i.original).filter(Boolean).slice(0,12),obs:'',tambem_em:[],
+  chave_imovel:[norm(bairro),Math.round(area||0),Math.round(aluguel/10)],local_id:loc.id}}
+async function buscarOLX(anunciosPortais){const c=S.criterios;if(!c||!olxExt())return 0;
+ const bairrosDe={};for(const a of anunciosPortais||[]){const k=norm(a.municipio);(bairrosDe[k]=bairrosDe[k]||new Set()).add(norm(a.bairro))}
+ const q=new URLSearchParams();if(c.max_preco)q.set('pe',String(c.max_preco));if(c.min_preco)q.set('ps',String(Math.round(c.min_preco*0.6)));
+ let novos=0;job.olx={feitos:0,total:c.locais.length,erro:''};
+ for(const l of c.locais){if(typeof l!=='object'||!l.uf||!l.cidade){job.olx.feitos++;continue}
+  const caminho='estado-'+l.uf.toLowerCase()+'/'+slugOlx(l.cidade)+(l.tipo==='bairro'&&l.bairro?'/'+slugOlx(l.bairro):'');
+  const alvo=l.tipo==='bairro'?norm(l.bairro||l.nome):'';const zona=l.tipo==='zona'?bairrosDe[norm(l.cidade)]:null;
+  for(let pg=1;pg<=2;pg++){const qs=new URLSearchParams(q);if(pg>1)qs.set('o',String(pg));const s2=qs.toString();
+   const r=await olxPagina('https://www.olx.com.br/imoveis/aluguel/apartamentos/'+caminho+(s2?'?'+s2:''));
+   if(!r.ok){job.olx.erro=r.status?('OLX respondeu '+r.status):(r.erro||'falhou');break}
+   const ads=extrairOlx(r.html||'');if(!ads){job.olx.erro='página do OLX sem anúncios';break}
+   for(const ad of ads){const a=anuncioOlx(ad,l);if(!a)continue;
+    if(norm(a.municipio)!==norm(l.cidade))continue;
+    if(alvo&&!(norm(a.bairro).includes(alvo)||alvo.includes(norm(a.bairro))))continue;
+    if(zona&&!zona.has(norm(a.bairro)))continue;
+    const ch=a.chave_imovel.join('|');const igual=ch.endsWith('|0|0')?null:Object.values(S.imoveis).find(b=>b.fonte!=='olx'&&(b.chave_imovel||[]).join('|')===ch);
+    if(igual){if(!(igual.tambem_em||[]).some(x=>x.fonte==='olx'))(igual.tambem_em=igual.tambem_em||[]).push({fonte:'olx',portal:'OLX',link:a.link});continue}
+    if(receber(a))novos++}
+   if(ads.length<40)break}
+  job.olx.feitos++;salvar();if(aba()!=='descobrir'||!document.querySelector('.carta.topo'))render(true);else contadores()}
+ job.novos=(job.novos||0)+novos;return novos}
+
 function receber(a){const ex=S.imoveis[a.id];
  if(ex){if(ex.status==='fila'){Object.assign(ex,a,{status:'fila',ord:ex.ord});delete ex.velho}return false}
  if(decidido(a))return false;S.imoveis[a.id]={...a,status:'fila',ord:++S.ord,visto:agora()};return true}
@@ -477,7 +530,7 @@ function telaDescobrir(){if(!S.criterios){location.hash='#criterios';return''}
  h+='</div>';
  if(top){const[pn]=portal(top);h+='<div class="acoes"><button class="circ pq" id="b-volta" aria-label="Desfazer" '+(histDec.length?'':'disabled style="opacity:.4"')+'><svg class="i"><use href="#i-volta"/></svg></button>'+
   '<button class="circ" id="b-nao" aria-label="Passar"><svg class="i"><use href="#i-x"/></svg></button>'+
-  (okLink(top.link)?'<a class="ver" href="'+esc(top.link)+'" target="_blank" rel="noopener">Ver <span class="lg">no '+esc(pn)+'</span><span class="sm">anúncio</span> <svg class="i" style="width:16px;height:16px"><use href="#i-ext"/></svg></a>':'')+
+  (okLink(top.link)?'<a class="ver" href="'+esc(top.link)+'" target="_blank" rel="noopener"><span>Ver <span class="lg">no '+esc(pn)+'</span><span class="sm">anúncio</span></span><svg class="i" style="width:16px;height:16px"><use href="#i-ext"/></svg></a>':'')+
   '<button class="circ sim" id="b-sim" aria-label="Quero"><svg class="i"><use href="#i-cor"/></svg></button></div>'}
  return h+'</div>'}
 function carta(a,cls){const[pn,pc]=portal(a);const n=Math.min((a.fotos||[]).length,12);
@@ -516,7 +569,7 @@ function telaInicio(){const c=S.criterios,nm=matches().length,nf=fila().length;
   '<a class="btn min" href="#conta">'+(user?'<span class="av mini-av">'+esc((ola||user.email)[0].toUpperCase())+'</span>'+esc(ola||'Minha conta'):'Entrar')+'</a></header>'+
  '<section class="ini-hero"><svg class="ini-simb" viewBox="8 1 48 60" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 38 L32 22 L50 38 M20 44 V56 H44 V44" stroke="currentColor"/><path class="tel" d="M14 22 L32 6 L50 22" stroke="#00B4D8"/></g></svg>'+
   '<h1>'+(ola?'Oi, '+esc(ola)+'.<br><span>Bora achar seu lar?</span>':'Seu próximo lar,<br><span>sem perder tempo.</span>')+'</h1>'+
-  '<p>Os aluguéis do ZAP Imóveis e do Viva Real num só lugar. Você desliza, marca os que gostou e organiza as visitas.</p>'+
+  '<p>Os aluguéis do '+nomesFontes()+' num só lugar. Você desliza, marca os que gostou e organiza as visitas.</p>'+
   (c?'<div class="ini-busca"><div><small>Sua busca</small><b>'+esc(resumoCrit(c))+'</b>'+
     (nf||nm||prox?'<span>'+[nf?nf+' para ver':'',nm?nm+' interessado'+(nm>1?'s':''):'',prox?'visita '+esc(quando(prox.visita)):''].filter(Boolean).join(' · ')+'</span>':'')+'</div>'+
     '<div class="fila-btn"><a class="btn pri" href="#descobrir">Continuar</a><a class="btn" href="#criterios">Ajustar</a></div></div>'
@@ -533,7 +586,7 @@ function telaItens(){if(!S.criterios){location.hash='#criterios';return''}
  let h='<div class="cab"><div><h1>Itens encontrados <span class="qtd">'+l.length+'</span></h1><p>'+esc(resumoCrit(S.criterios))+(rodando?' · <span class="busc">procurando mais…</span>':'')+'</p></div>'+
   '<div class="fila-btn">'+(l.length>1?'<div class="seg">'+[['preco','Menor preço'],['m2','R$/m²'],['area','Maior área']].map(([v,t])=>'<button data-ordi="'+v+'" class="'+(ordemI===v?'on':'')+'">'+t+'</button>').join('')+'</div>':'')+barraCrit()+'</div></div>';
  if(!l.length)return h+'<div class="vazio">'+(rodando?'<div class="luz"><svg class="i"><use href="#i-casa"/></svg></div><div>Procurando nos portais…</div>':'<div>Nenhum imóvel para avaliar agora.</div><button class="btn sol" id="de-novo">Buscar de novo</button>')+'</div>';
- return h+'<div class="lista">'+l.slice(0,400).map(a=>'<div class="item" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+[a.area?a.area+' m²':'',a.quartos!=null?a.quartos+' qto'+(a.quartos===1?'':'s'):'',esc(portal(a)[0])].filter(Boolean).join(' · ')+'</small></div>'+
+ return h+'<div class="lista">'+l.slice(0,400).map(a=>'<div class="item" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+'<span class="bai"><i> · </i>'+esc(a.bairro)+'</span></b><small>'+[a.area?a.area+' m²':'',a.quartos!=null?a.quartos+' qto'+(a.quartos===1?'':'s'):'',esc(portal(a)[0])].filter(Boolean).join(' · ')+'</small></div>'+
   '<div class="fila-btn"><button class="btn min" data-passa="'+esc(a.id)+'" aria-label="Passar"><svg class="i" style="width:18px;height:18px"><use href="#i-x"/></svg></button><button class="btn min sol" data-quero="'+esc(a.id)+'" aria-label="Tenho interesse"><svg class="i" style="width:18px;height:18px"><use href="#i-cor"/></svg></button></div></div>').join('')+'</div>'}
 
 /* ---- interessados (visitas) ---- */
@@ -546,7 +599,7 @@ function telaVisitas(){const l=ordenarInt(matches());
  let h='<div class="cab"><div><h1>Interessados</h1><p>Toque num imóvel para marcar a visita e dar nota.</p></div></div>';
  if(!l.length)return h+'<div class="vazio"><div class="luz"><svg class="i"><use href="#i-cor"/></svg></div><div>Nenhum interesse ainda.</div><a class="btn sol" href="#descobrir">Navegar pelos imóveis</a></div>';
  return h+'<div class="lista">'+l.map(a=>{const g=geral(a);const passou=a.visita&&new Date(a.visita).getTime()<Date.now();
-  return'<div class="item int" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+(a.rua?esc(a.rua)+' · ':'')+esc(portal(a)[0])+'</small></div>'+
+  return'<div class="item int" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+'<span class="bai"><i> · </i>'+esc(a.bairro)+'</span></b><small>'+(a.rua?esc(a.rua)+' · ':'')+esc(portal(a)[0])+'</small></div>'+
   '<div class="meta"><span class="tagv'+(a.visita?'':' sem')+(passou?' passou':'')+'"><svg class="i"><use href="#i-cal"/></svg>'+(a.visita?esc(quando(a.visita)):'Marcar visita')+'</span>'+
   '<span class="nota-l'+(g==null?' sem':'')+'" style="'+(g!=null?'background:'+corNota(g):'')+'" title="Nota do apartamento">'+(g==null?'sem nota':g.toLocaleString('pt-BR',{minimumFractionDigits:1}))+'</span></div>'+
   '<button class="btn min" data-desmatch="'+esc(a.id)+'">Tirar dos interessados</button></div>'}).join('')+'</div>'}
@@ -555,7 +608,7 @@ function corNota(v){const t=Math.max(0,Math.min(10,v))/10;const a=t<.5?[248,140,
 function telaRecuperar(){const l=Object.values(S.imoveis).filter(a=>a.status==='nao').sort((a,b)=>String(b.decidido).localeCompare(String(a.decidido)));
  let h='<div class="cab"><div><h1>Recuperar</h1><p>Passou um imóvel sem querer? Traga de volta.</p></div></div>';
  if(!l.length)return h+'<div class="vazio"><div>Nada por aqui.</div></div>';
- return h+'<div class="lista">'+l.slice(0,200).map(a=>'<div class="item" style="cursor:default"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+(a.area?a.area+' m² · ':'')+esc(portal(a)[0])+'</small></div>'+
+ return h+'<div class="lista">'+l.slice(0,200).map(a=>'<div class="item" style="cursor:default"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+'<span class="bai"><i> · </i>'+esc(a.bairro)+'</span></b><small>'+(a.area?a.area+' m² · ':'')+esc(portal(a)[0])+'</small></div>'+
   '<div class="fila-btn"><button class="btn min" data-rec="'+esc(a.id)+'">Recuperar</button><button class="btn min sol" data-quero="'+esc(a.id)+'" aria-label="Tenho interesse"><svg class="i" style="width:18px;height:18px"><use href="#i-cor"/></svg></button></div></div>').join('')+'</div>'}
 
 /* ---- detalhe ---- */

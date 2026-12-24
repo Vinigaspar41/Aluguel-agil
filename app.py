@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-app.py — servidor do Aluguel Ágil.
+app.py — servidor do Deu Lar.
 
   python app.py            # local: http://localhost:8000
   (no Render: PORT vem do ambiente)
@@ -203,7 +203,7 @@ def diagnostico(lid: str = "flamengo") -> dict:
 def main():
     porta = int(os.environ.get("PORT", "8000"))
     srv = ThreadingHTTPServer(("0.0.0.0", porta), Handler)
-    print(f"Aluguel Ágil no ar na porta {porta}", flush=True)
+    print(f"Deu Lar no ar na porta {porta}", flush=True)
     srv.serve_forever()
 
 

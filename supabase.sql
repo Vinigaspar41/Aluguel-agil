@@ -1,4 +1,4 @@
--- Contas do Aluguel Ágil (rode uma vez no SQL Editor do Supabase)
+-- Contas do Deu Lar (rode uma vez no SQL Editor do Supabase)
 create table if not exists public.perfis (
   user_id uuid primary key references auth.users on delete cascade,
   estado jsonb not null default '{}'::jsonb,

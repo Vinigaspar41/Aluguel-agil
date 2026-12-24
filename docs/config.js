@@ -1,4 +1,4 @@
-// Configuração do Aluguel Ágil.
+// Configuração do Deu Lar. (O endereço do servidor ainda usa o nome antigo do serviço no Render.)
 // API: endereço do servidor de busca (Render). No próprio Render o site usa o mesmo endereço.
 // SUPABASE_*: contas de usuário (grátis em supabase.com). Vazio = o site funciona sem conta,
 // guardando tudo só no navegador.
