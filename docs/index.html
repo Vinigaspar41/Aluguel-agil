@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Deu Lar · aluguel</title>
-<meta name="description" content="Deu Lar: encontre apartamento para alugar deslizando: imóveis do ZAP Imóveis, Viva Real, QuintoAndar e OLX num lugar só. Dê match, organize as visitas e feche no portal do anúncio.">
+<meta name="description" content="Deu Lar: encontre apartamento para alugar deslizando: imóveis do ZAP Imóveis, Viva Real, QuintoAndar e OLX num lugar só. Marque os que gostou, organize as visitas e feche no portal do anúncio.">
 <meta name="theme-color" content="#14306B">
 <meta property="og:title" content="Deu Lar · aluguel">
-<meta property="og:description" content="Os imóveis de aluguel do ZAP Imóveis, Viva Real e QuintoAndar num só lugar. Deslize, dê match e organize suas visitas.">
+<meta property="og:description" content="Os imóveis de aluguel do ZAP Imóveis, Viva Real e QuintoAndar num só lugar. Deslize, marque os que gostou e organize suas visitas.">
 <meta property="og:image" content="marca/compartilhar.png">
 <link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
 <link rel="icon" href="marca/icone.svg" type="image/svg+xml">
@@ -41,7 +41,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="logo-s" viewBox="8 1 48 60"><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 38 L32 22 L50 38 M20 44 V56 H44 V44" stroke="currentColor"/><path d="M14 22 L32 6 L50 22" stroke="#00B4D8"/></g></symbol>
  <symbol id="i-cartas" viewBox="0 0 24 24"><rect x="6" y="3" width="13" height="17" rx="3"/><path d="M4 7v11a3 3 0 0 0 3 3h9"/></symbol>
- <symbol id="i-cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+ <symbol id="i-cor" viewBox="0 0 24 24"><path d="M3.5 12.2 12 4.8l8.5 7.4M6.3 14.6V20h11.4v-5.4"/></symbol>
  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
  <symbol id="i-volta" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5 4 9l4 4"/></symbol>
  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
@@ -210,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--sol2);height:28px}
 .circ:active{transform:scale(.92)}
 .circ svg{width:28px;height:28px;stroke-width:2.6}
 .circ.sim{background:var(--sol);color:var(--sobre)}
-.circ.sim svg{fill:var(--sobre);stroke:var(--sobre)}
+.circ.sim svg{fill:none;stroke:var(--sobre);stroke-width:2.6}
 .circ.pq{width:46px;height:46px}.circ.pq svg{width:20px;height:20px}
 .ver{min-height:46px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:99px;padding:0 16px;border:1.5px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
 @media(max-width:820px){.acoes{gap:10px}.circ{width:56px;height:56px}.circ.pq{width:42px;height:42px}.ver{padding:0 12px}.ver .lg{display:none}}
@@ -275,6 +275,7 @@ dialog::backdrop{background:rgba(8,20,50,.5)}
 @media(max-width:820px){#toast{bottom:calc(20px + env(safe-area-inset-bottom))}}
 #toast button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600}
 .match{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+.match span svg{width:.9em;height:.9em;stroke-width:2.4;vertical-align:-.08em;margin-right:.2em}
 .match span{font-size:clamp(44px,9vw,84px);font-weight:800;color:var(--sol);text-shadow:0 4px 30px rgba(0,180,216,.5);animation:pop .9s ease forwards}
 @keyframes pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.08);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
 </style>
@@ -446,7 +447,7 @@ function comp(a){if(a.fonte==='quintoandar'&&a.total_inclui_taxas)return'Aluguel
 let rascunho=null;
 let sugRel=[],sugBusca=[],tAuto=0,qAuto='';
 function telaCriterios(){const c=rascunho||(rascunho=migrarCrit(JSON.parse(JSON.stringify(S.criterios||{locais:[],max_preco:4500,area_min:30,quartos_min:0,so_aluguel:false}))));
- const ids=new Set(c.locais.map(l=>l.id));const rel=sugRel.filter(x=>!ids.has(x.id));
+ const ids=new Set(c.locais.flatMap(l=>[l.id,chaveLocal(l)]));const rel=sugRel.filter(x=>!ids.has(x.id)&&!ids.has(chaveLocal(x)));
  const primeira=!S.criterios;
  return'<div class="crit"><h1>'+(apelido()?'Oi, '+esc(apelido())+'. ':'')+(primeira?'Seu próximo lar, <em>em poucos toques</em>':'Ajustar critérios')+'</h1>'+
  '<div class="bloco"><div class="rot">Onde?</div>'+(c.locais.length?'<div class="chips" id="sel">'+c.locais.map(l=>'<button class="chip on" data-tira="'+esc(l.id)+'" title="'+esc(l.sub||'')+'">'+esc(rotuloLocal(l))+'<svg class="i x"><use href="#i-x"/></svg></button>').join('')+'</div>':'')+
@@ -489,7 +490,7 @@ function carta(a,cls){const[pn,pc]=portal(a);const n=Math.min((a.fotos||[]).leng
 function decidir(id,status,animar){const a=S.imoveis[id];if(!a)return;
  const el=document.querySelector('.carta.topo');
  const fim=()=>{histDec.push({id,antes:a.status});a.status=status;a.decidido=agora();salvar();render();
-  if(status==='match'){const m=document.createElement('div');m.className='match';m.innerHTML='<span>Match!</span>';document.body.appendChild(m);setTimeout(()=>m.remove(),950)}};
+  if(status==='match'){const m=document.createElement('div');m.className='match';m.innerHTML='<span><svg class="i"><use href="#i-cor"/></svg>Deu lar!</span>';document.body.appendChild(m);setTimeout(()=>m.remove(),950)}};
  if(animar&&el){el.style.transform='translate('+(status==='match'?140:-140)+'%,40px) rotate('+(status==='match'?24:-24)+'deg)';el.style.opacity='0';setTimeout(fim,260)}else fim()}
 function desfazer(){const h=histDec.pop();if(!h)return;const a=S.imoveis[h.id];if(a){a.status=h.antes;a.ord=0;delete a.velho}salvar();render()}
 function ligarGestos(){const el=document.querySelector('.carta.topo');if(!el)return;
@@ -515,7 +516,7 @@ function telaInicio(){const c=S.criterios,nm=matches().length,nf=fila().length;
   '<a class="btn min" href="#conta">'+(user?'<span class="av mini-av">'+esc((ola||user.email)[0].toUpperCase())+'</span>'+esc(ola||'Minha conta'):'Entrar')+'</a></header>'+
  '<section class="ini-hero"><svg class="ini-simb" viewBox="8 1 48 60" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 38 L32 22 L50 38 M20 44 V56 H44 V44" stroke="currentColor"/><path class="tel" d="M14 22 L32 6 L50 22" stroke="#00B4D8"/></g></svg>'+
   '<h1>'+(ola?'Oi, '+esc(ola)+'.<br><span>Bora achar seu lar?</span>':'Seu próximo lar,<br><span>sem perder tempo.</span>')+'</h1>'+
-  '<p>Os aluguéis do ZAP Imóveis, Viva Real e QuintoAndar num só lugar. Você desliza, dá match e organiza as visitas.</p>'+
+  '<p>Os aluguéis do ZAP Imóveis, Viva Real e QuintoAndar num só lugar. Você desliza, marca os que gostou e organiza as visitas.</p>'+
   (c?'<div class="ini-busca"><div><small>Sua busca</small><b>'+esc(resumoCrit(c))+'</b>'+
     (nf||nm||prox?'<span>'+[nf?nf+' para ver':'',nm?nm+' interessado'+(nm>1?'s':''):'',prox?'visita '+esc(quando(prox.visita)):''].filter(Boolean).join(' · ')+'</span>':'')+'</div>'+
     '<div class="fila-btn"><a class="btn pri" href="#descobrir">Continuar</a><a class="btn" href="#criterios">Ajustar</a></div></div>'
@@ -548,14 +549,14 @@ function telaVisitas(){const l=ordenarInt(matches());
   return'<div class="item int" data-det="'+esc(a.id)+'"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+(a.rua?esc(a.rua)+' · ':'')+esc(portal(a)[0])+'</small></div>'+
   '<div class="meta"><span class="tagv'+(a.visita?'':' sem')+(passou?' passou':'')+'"><svg class="i"><use href="#i-cal"/></svg>'+(a.visita?esc(quando(a.visita)):'Marcar visita')+'</span>'+
   '<span class="nota-l'+(g==null?' sem':'')+'" style="'+(g!=null?'background:'+corNota(g):'')+'" title="Nota do apartamento">'+(g==null?'sem nota':g.toLocaleString('pt-BR',{minimumFractionDigits:1}))+'</span></div>'+
-  '<button class="btn min" data-desmatch="'+esc(a.id)+'">Desfazer match</button></div>'}).join('')+'</div>'}
+  '<button class="btn min" data-desmatch="'+esc(a.id)+'">Tirar dos interessados</button></div>'}).join('')+'</div>'}
 function corNota(v){const t=Math.max(0,Math.min(10,v))/10;const a=t<.5?[248,140,120]:[255,220,110],b=t<.5?[255,220,110]:[120,200,140],k=t<.5?t*2:(t-.5)*2;
  return'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',')+')'}
 function telaRecuperar(){const l=Object.values(S.imoveis).filter(a=>a.status==='nao').sort((a,b)=>String(b.decidido).localeCompare(String(a.decidido)));
  let h='<div class="cab"><div><h1>Recuperar</h1><p>Passou um imóvel sem querer? Traga de volta.</p></div></div>';
  if(!l.length)return h+'<div class="vazio"><div>Nada por aqui.</div></div>';
  return h+'<div class="lista">'+l.slice(0,200).map(a=>'<div class="item" style="cursor:default"><div class="th">'+fotoHTML(a)+'</div><div><b>'+brl(total(a))+' · '+esc(a.bairro)+'</b><small>'+(a.area?a.area+' m² · ':'')+esc(portal(a)[0])+'</small></div>'+
-  '<div class="fila-btn"><button class="btn min" data-rec="'+esc(a.id)+'">Recuperar</button><button class="btn min sol" data-quero="'+esc(a.id)+'" aria-label="Dar match"><svg class="i" style="width:18px;height:18px"><use href="#i-cor"/></svg></button></div></div>').join('')+'</div>'}
+  '<div class="fila-btn"><button class="btn min" data-rec="'+esc(a.id)+'">Recuperar</button><button class="btn min sol" data-quero="'+esc(a.id)+'" aria-label="Tenho interesse"><svg class="i" style="width:18px;height:18px"><use href="#i-cor"/></svg></button></div></div>').join('')+'</div>'}
 
 /* ---- detalhe ---- */
 function abrirDet(id){const a=S.imoveis[id];if(!a)return;const[pn,pc]=portal(a);const d=$('#d-det');
@@ -569,7 +570,7 @@ function abrirDet(id){const a=S.imoveis[id];if(!a)return;const[pn,pc]=portal(a);
  (a.status==='match'?'<label class="campo">Visita<input type="datetime-local" data-campo="visita" value="'+esc(a.visita||'')+'"></label>'+
   '<div class="notas"><div class="rot" style="font-size:15px">Suas notas <b id="g-nota" style="font-size:20px">'+(geral(a)??'–')+'</b></div>'+NOTAS.map(n=>{const v=(a.notas||{})[n];return'<label>'+n+'<input type="range" min="0" max="10" step="1" data-nota="'+n+'" value="'+(v??5)+'"><output>'+(v??'–')+'</output></label>'}).join('')+'</div>'+
   '<label class="campo">Observação<input type="text" data-campo="obs" value="'+esc(a.obs||'')+'" placeholder="Ex.: aceita pet? sol da manhã?"></label>'+
-  '<div class="fila-btn"><button class="btn min" data-mover="fila">Desfazer match</button></div>'
+  '<div class="fila-btn"><button class="btn min" data-mover="fila">Tirar dos interessados</button></div>'
   :'<div class="fila-btn"><button class="btn sol" data-mover="match"><svg class="i"><use href="#i-cor"/></svg>Tenho interesse</button>'+(a.status==='nao'?'<button class="btn" data-mover="fila">Voltar para a fila</button>':'<button class="btn" data-mover="nao">Passar</button>')+'</div>')+
  '</div>';d.dataset.id=id;d.showModal()}
 $('#d-det').addEventListener('input',e=>{const a=S.imoveis[$('#d-det').dataset.id];if(!a)return;const t=e.target;
@@ -659,6 +660,7 @@ async function cliqueConta(t){
 /* ================= render e eventos ================= */
 function render(suave){contadores();const a=aba();
  if(suave&&a==='descobrir'&&document.querySelector('.carta.topo.arrasta'))return;
+ if(suave&&(a==='criterios'||a==='conta'))return;   // não apaga o que a pessoa está digitando
  if(a!=='criterios')rascunho=null;
  $('#app').classList.toggle('pagina-ini',a==='inicio');
  $('#tela').innerHTML={inicio:telaInicio,itens:telaItens,descobrir:telaDescobrir,visitas:telaVisitas,recuperar:telaRecuperar,criterios:telaCriterios,conta:telaConta}[a]();
@@ -679,7 +681,7 @@ function toast(t,des){$('#toast-t').textContent=t;const b=$('#toast-b');b.hidden
 document.addEventListener('click',async e=>{const t=e.target.closest('button,a[id],[data-det]');if(!t||t.closest('dialog'))return;
  if(t.id==='ver-termos'||t.id==='ver-termos-ini'){e.preventDefault();if(t.id==='ver-termos-ini')return $('#d-termos').showModal()}
  if(aba()==='conta'&&await cliqueConta(t))return;
- if(t.dataset.desmatch){e.stopPropagation();const a=S.imoveis[t.dataset.desmatch];const antes=a.status;a.status='fila';a.ord=0;delete a.velho;salvar();render();return toast('Match desfeito: voltou para Navegar',()=>{a.status=antes;salvar();render()})}
+ if(t.dataset.desmatch){e.stopPropagation();const a=S.imoveis[t.dataset.desmatch];const antes=a.status;a.status='fila';a.ord=0;delete a.velho;salvar();render();return toast('Saiu dos interessados: voltou para Navegar',()=>{a.status=antes;salvar();render()})}
  if(t.dataset.passa){const a=S.imoveis[t.dataset.passa];a.status='nao';a.decidido=agora();salvar();render();return toast('Movido para Recuperar',()=>{a.status='fila';salvar();render()})}
  if(t.dataset.ordi){ordemI=t.dataset.ordi;return render()}
  if(t.id==='b-sim'||t.id==='b-nao'){const top=fila()[0];if(top)decidir(top.id,t.id==='b-sim'?'match':'nao',true);return}
@@ -725,18 +727,21 @@ function deFeature(f){const p=f.properties||{};if(p.countrycode!=='BR'||!f.geome
  const cidade=p.city||p.county;if(!cidade||!p.name||norm(p.name)===norm(cidade))return null;
  const zona=norm(cidade)==='rio de janeiro'?(ZONA_RJ[norm(p.name)]||''):'';
  return mkLocal({tipo:'bairro',nome:p.name,bairro:p.name,cidade,uf,estado:p.state,zona,lat,lon})}
-async function autocompletar(q){const box=$('#sug');if(!box)return;
+const chaveLocal=x=>norm(x.tipo+'|'+x.nome+'|'+(x.cidade||''));
+function desenharSug(){const box=$('#sug');if(!box)return;
+ box.innerHTML=sugBusca.length?sugBusca.map((x,i)=>'<button data-sug="'+i+'" class="'+(i?'':'ativo')+'"><span>'+esc(x.nome)+'</span><small>'+esc(x.sub)+'</small></button>').join(''):'<div class="sug-info">Não achamos esse lugar. Tente o nome da cidade ou do bairro.</div>';box.hidden=false}
+async function autocompletar(q){if(!$('#sug'))return;
  try{const ult=(rascunho?.locais||[]).slice(-1)[0];
   const qp=q.replace(/\b(bairro|cidade|regi[aã]o|munic[ií]pio|perto|pr[oó]ximo|d[aoe]s?|em|n[ao]s?)\b/gi,' ').replace(/\s+/g,' ').trim()||q;
-  const r=await fetch(PHOTON+'/api/?q='+encodeURIComponent(qp)+'&limit=15&bbox=-74,-34,-34.7,5.3'+TAGS+(ult?'&lat='+ult.lat+'&lon='+ult.lon:''));const d=await r.json();if(q!==qAuto||!$('#sug'))return;
+  const r=await fetch(PHOTON+'/api/?q='+encodeURIComponent(qp)+'&limit=15&bbox=-74,-34,-34.7,5.3'+TAGS+(ult?'&lat='+ult.lat+'&lon='+ult.lon:''));const d=await r.json();if(q!==qAuto)return;
   const nq=norm(qp),tok=nq.split(/\s+/).filter(Boolean);
   const zonas=/zona|centro/.test(nq)?ZONAS_CID.flatMap(c=>c.zonas.map(z=>zonaItem(c,z))).filter(z=>tok.every(t=>norm(z.nome+' '+z.cidade+' '+z.uf).includes(t))):[];
-  const vistos=new Set((rascunho?.locais||[]).map(l=>l.id));const lista=[];
-  for(const x of[...zonas,...(d.features||[]).map(deFeature)])if(x&&!vistos.has(x.id)){vistos.add(x.id);lista.push(x)}
+  const vistos=new Set((rascunho?.locais||[]).flatMap(l=>[l.id,chaveLocal(l)]));const lista=[];
+  for(const x of[...zonas,...(d.features||[]).map(deFeature)])if(x&&!vistos.has(x.id)&&!vistos.has(chaveLocal(x))){vistos.add(x.id);vistos.add(chaveLocal(x));lista.push(x)}
   const ex=x=>norm(x.nome)===nq||norm(rotuloLocal(x))===nq?0:1;
   sugBusca=lista.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>(ex(a)-ex(b))||(ex(a)===0?(a.tipo==='cidade'?0:1)-(b.tipo==='cidade'?0:1):0)||i-j).map(x=>x[0]).slice(0,10);
-  box.innerHTML=sugBusca.length?sugBusca.map((x,i)=>'<button data-sug="'+i+'" class="'+(i?'':'ativo')+'"><span>'+esc(x.nome)+'</span><small>'+esc(x.sub)+'</small></button>').join(''):'<div class="sug-info">Não achamos esse lugar. Tente o nome da cidade ou do bairro.</div>'}
- catch(e){if(q===qAuto&&$('#sug'))box.innerHTML='<div class="sug-info">Não consegui buscar agora. Tente de novo.</div>'}}
+  if($('#q-local')&&$('#q-local').value.trim()===q)desenharSug()}
+ catch(e){const box=$('#sug');if(q===qAuto&&box){box.innerHTML='<div class="sug-info">Não consegui buscar agora. Tente de novo.</div>';box.hidden=false}}}
 async function relacionadosDe(x){const out=[];const cz=cidadeZonas(x.cidade,x.uf);
  if(x.tipo!=='zona'){try{const r=await fetch(PHOTON+'/reverse?lat='+x.lat+'&lon='+x.lon+'&limit=12&radius='+(x.tipo==='cidade'?6:4)+'&osm_tag=place:suburb&osm_tag=place:quarter');const d=await r.json();
   for(const v of(d.features||[]).map(deFeature))if(v&&v.tipo==='bairro'&&norm(v.cidade)===norm(x.cidade)&&v.id!==x.id)out.push(v)}catch(e){}}
@@ -745,12 +750,15 @@ async function relacionadosDe(x){const out=[];const cz=cidadeZonas(x.cidade,x.uf
   else if(x.tipo!=='bairro')cz.zonas.filter(z=>z[0]!==x.zona).forEach(z=>viz.push(zonaItem(cz,z)))}
  if(x.tipo!=='cidade')viz.push(mkLocal({tipo:'cidade',nome:x.cidade,cidade:x.cidade,uf:x.uf,estado:x.estado||'',lat:cz?cz.lat:x.lat,lon:cz?cz.lon:x.lon}));
  return viz}
-async function adicionarLocal(x,foco){const c=rascunho;if(!c||c.locais.some(l=>l.id===x.id))return;
- c.locais.push(x);sugRel=sugRel.filter(y=>y.id!==x.id);render();if(foco){const q=$('#q-local');if(q)q.focus()}
- const novos=(await relacionadosDe(x)).filter(y=>!c.locais.some(l=>l.id===y.id));
+async function adicionarLocal(x,foco){const c=rascunho;if(!c||c.locais.some(l=>l.id===x.id||chaveLocal(l)===chaveLocal(x)))return;
+ c.locais.push(x);qAuto='';sugBusca=[];sugRel=sugRel.filter(y=>y.id!==x.id);render();if(foco){const q=$('#q-local');if(q)q.focus()}
+ const novos=(await relacionadosDe(x)).filter(y=>!c.locais.some(l=>l.id===y.id||chaveLocal(l)===chaveLocal(y)));
  sugRel=[...novos,...sugRel.filter(y=>!novos.some(n=>n.id===y.id))].slice(0,10);
- if(aba()==='criterios'&&rascunho===c){const q=$('#q-local');const v=q&&q.value,f=document.activeElement===q;render();if(f){const q2=$('#q-local');q2.value=v;q2.focus()}}}
+ if(aba()==='criterios'&&rascunho===c){const q=$('#q-local');const v=q&&q.value,f=document.activeElement===q;render();const q2=$('#q-local');
+  if(q2&&v){q2.value=v;if(v.trim()===qAuto&&sugBusca.length)desenharSug()}if(f&&q2)q2.focus()}}
+document.addEventListener('pointerdown',e=>{const box=$('#sug');if(box&&!box.hidden&&!e.target.closest('.busca-local'))box.hidden=true});
 document.addEventListener('keydown',e=>{
+ if(e.target.id==='q-local'&&e.key==='Escape'){const box=$('#sug');if(box)box.hidden=true;return}
  if(e.target.id==='q-local'&&e.key==='Enter'){e.preventDefault();const b=$('#sug button');if(b)b.click();return}
  if(aba()!=='descobrir'||e.target.closest('input,dialog'))return;const top=fila()[0];if(!top)return;
  if(e.key==='ArrowRight')decidir(top.id,'match',true);if(e.key==='ArrowLeft')decidir(top.id,'nao',true);
