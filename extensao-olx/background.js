@@ -8,7 +8,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, responder) => {
     responder({ ok: false, erro: 'endereço não permitido' });
     return false;
   }
-  fetch(msg.url, { credentials: 'omit', cache: 'no-store' })
+  fetch(msg.url, { credentials: 'include', cache: 'no-store' })
     .then(async (r) => responder({ ok: r.ok, status: r.status, html: r.ok ? await r.text() : '' }))
     .catch((e) => responder({ ok: false, erro: String(e && e.message || e) }));
   return true; // resposta assíncrona

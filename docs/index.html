@@ -446,9 +446,9 @@ function extrairOlx(html){const re=/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*"
   if(c==='"')str=true;else if(c==='['||c==='{')d++;else if(c===']'||c==='}'){if(--d===0){try{return JSON.parse(t.slice(k+6,j+1))}catch(e){return null}}}}
  return null}
 const numBR=s=>{const m=String(s??'').replace(/\./g,'').match(/\d+/);return m?+m[0]:null};
-const COMPACTO=/kitnet|kitchenette|conjugad|studio|st[uú]dio|loft|quarto|vaga|temporada/i;
+const COMPACTO_TIPO=/kitchenette|kitnet|loft|studio|quarto|temporada/i,COMPACTO_TIT=/kit ?net|kitchenette|conjugad|\bst[uú]dio\b|\bloft\b|temporada/i;
 function anuncioOlx(ad,loc){const P={};for(const p of ad.properties||[])P[p.name]=p.value;
- const tipo=P.real_estate_type||'';if(!/^aluguel/i.test(tipo)||COMPACTO.test(tipo+' '+(ad.subject||'')))return null;
+ const tipo=P.real_estate_type||'';if(!/^aluguel/i.test(tipo)||COMPACTO_TIPO.test(tipo)||COMPACTO_TIT.test(ad.subject||''))return null;
  const aluguel=numBR(ad.priceValue||ad.price);if(!aluguel||aluguel<300)return null;
  const L=ad.locationDetails||{};const area=numBR(P.size),cond=numBR(P.condominio),iptu=numBR(P.iptu);
  const bairro=L.neighbourhood||'',muni=L.municipality||'';
