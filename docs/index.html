@@ -712,6 +712,7 @@ document.addEventListener('input',e=>{const c=rascunho,t=e.target;if(!c)return;
   tAuto=setTimeout(()=>autocompletar(q),220)}});
 /* locais de todo o Brasil: OpenStreetMap (Photon) + zonas das cidades que os portais dividem por zona */
 const UF={'Acre':'AC','Alagoas':'AL','Amapá':'AP','Amazonas':'AM','Bahia':'BA','Ceará':'CE','Distrito Federal':'DF','Espírito Santo':'ES','Goiás':'GO','Maranhão':'MA','Mato Grosso':'MT','Mato Grosso do Sul':'MS','Minas Gerais':'MG','Pará':'PA','Paraíba':'PB','Paraná':'PR','Pernambuco':'PE','Piauí':'PI','Rio de Janeiro':'RJ','Rio Grande do Norte':'RN','Rio Grande do Sul':'RS','Rondônia':'RO','Roraima':'RR','Santa Catarina':'SC','São Paulo':'SP','Sergipe':'SE','Tocantins':'TO'};
+const GRANDES=['são paulo|SP','rio de janeiro|RJ','brasília|DF','salvador|BA','fortaleza|CE','belo horizonte|MG','manaus|AM','curitiba|PR','recife|PE','goiânia|GO','porto alegre|RS','belém|PA','guarulhos|SP','campinas|SP','são luís|MA','maceió|AL','são gonçalo|RJ','duque de caxias|RJ','campo grande|MS','natal|RN','teresina|PI','são bernardo do campo|SP','nova iguaçu|RJ','joão pessoa|PB','santo andré|SP','osasco|SP','são josé dos campos|SP','ribeirão preto|SP','jaboatão dos guararapes|PE','uberlândia|MG','sorocaba|SP','contagem|MG','aracaju|SE','feira de santana|BA','cuiabá|MT','joinville|SC','juiz de fora|MG','londrina|PR','niterói|RJ','florianópolis|SC','vitória|ES','vila velha|ES','serra|ES','santos|SP','porto velho|RO','macapá|AP','boa vista|RR','rio branco|AC','palmas|TO','petrópolis|RJ'].map(k=>{const[c,u]=k.split('|');return norm(c)+'|'+u});
 const ZONAS_CID=[{cidade:'São Paulo',uf:'SP',estado:'São Paulo',lat:-23.5505,lon:-46.6333,zonas:[['Zona Sul',-23.65,-46.70],['Zona Oeste',-23.565,-46.72],['Centro',-23.548,-46.636],['Zona Norte',-23.48,-46.62],['Zona Leste',-23.55,-46.48]]},
  {cidade:'Rio de Janeiro',uf:'RJ',estado:'Rio de Janeiro',lat:-22.9068,lon:-43.1729,zonas:[['Zona Sul',-22.965,-43.195],['Centro',-22.91,-43.19],['Zona Norte',-22.88,-43.28],['Zona Oeste',-22.96,-43.42]]}];
 const ZONA_RJ=Object.fromEntries(Object.entries(BAIRROS).flatMap(([z,l])=>l.map(n=>[norm(n),ZONAS[z]])));
@@ -739,7 +740,10 @@ async function autocompletar(q){if(!$('#sug'))return;
   const vistos=new Set((rascunho?.locais||[]).flatMap(l=>[l.id,chaveLocal(l)]));const lista=[];
   for(const x of[...zonas,...(d.features||[]).map(deFeature)])if(x&&!vistos.has(x.id)&&!vistos.has(chaveLocal(x))){vistos.add(x.id);vistos.add(chaveLocal(x));lista.push(x)}
   const ex=x=>norm(x.nome)===nq||norm(rotuloLocal(x))===nq?0:1;
-  sugBusca=lista.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>(ex(a)-ex(b))||(ex(a)===0?(a.tipo==='cidade'?0:1)-(b.tipo==='cidade'?0:1):0)||i-j).map(x=>x[0]).slice(0,10);
+  // cidades grandes primeiro: "Pinheiros" é o bairro de São Paulo antes da cidade de 25 mil habitantes no ES
+  const peso=x=>{const k=norm(x.cidade||x.nome)+'|'+(x.uf||'');const g=GRANDES.indexOf(k);return g<0?99:g};
+  const nivel=x=>x.tipo==='cidade'&&peso(x)===99?1:0;
+  sugBusca=lista.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>(ex(a)-ex(b))||(Math.min(peso(a),40)-Math.min(peso(b),40))||(ex(a)===0?nivel(a)-nivel(b):0)||i-j).map(x=>x[0]).slice(0,10);
   if($('#q-local')&&$('#q-local').value.trim()===q)desenharSug()}
  catch(e){const box=$('#sug');if(q===qAuto&&box){box.innerHTML='<div class="sug-info">Não consegui buscar agora. Tente de novo.</div>';box.hidden=false}}}
 async function relacionadosDe(x){const out=[];const cz=cidadeZonas(x.cidade,x.uf);
