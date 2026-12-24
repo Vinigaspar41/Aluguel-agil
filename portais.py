@@ -1,5 +1,5 @@
 """
-portais.py — busca de apartamentos para alugar no ZAP Imóveis, Viva Real, QuintoAndar e OLX.
+portais.py — busca de apartamentos para alugar nos portais do Grupo OLX: ZAP Imóveis, Viva Real e OLX.
 
 É o mesmo motor do script original (busca, filtros, deduplicação), com três acréscimos:
   - locais por bairro, por zona (Zona Sul, Centro, Zona Norte, Zona Oeste) ou a cidade toda;
@@ -18,7 +18,7 @@ from typing import Optional
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-NOMES_FONTES = {"zap": "ZAP Imóveis", "vivareal": "Viva Real", "quintoandar": "QuintoAndar", "olx": "OLX"}
+NOMES_FONTES = {"zap": "ZAP Imóveis", "vivareal": "Viva Real", "olx": "OLX"}
 ALUGUEL_MINIMO = 700
 COMPACTOS = re.compile(r"kit\s*-?\s*net|kitinete|quitinete|quitinet|kitchenette|studio|estudio|\bloft|conjugad")
 
@@ -468,92 +468,6 @@ def parse_glue(it: dict, fonte: str, site: str, loc: Local) -> Optional[Anuncio]
 
 
 # ----------------------------------------------------------------------------
-# QuintoAndar
-# ----------------------------------------------------------------------------
-QA_URL = "https://apigw.prod.quintoandar.com.br/house-listing-search/v2/search/list"
-QA_CAMPOS = ["id", "rent", "totalCost", "iptuPlusCondominium", "area", "address", "regionName", "city",
-             "neighbourhood", "type", "forRent", "bedrooms", "parkingSpaces", "bathrooms", "isFurnished",
-             "coverImage", "imageList", "photos"]
-QA_IMG = "https://www.quintoandar.com.br/img/med/"
-
-
-def fotos_qa(s: dict) -> list:
-    nomes = []
-    for k in ("imageList", "photos"):
-        v = s.get(k)
-        if isinstance(v, list):
-            for x in v:
-                if isinstance(x, dict):
-                    x = x.get("url") or x.get("name") or x.get("fileName")
-                if x:
-                    nomes.append(str(x))
-    if s.get("coverImage") and not nomes:
-        nomes.append(str(s["coverImage"]))
-    out = []
-    for n in dict.fromkeys(nomes):
-        out.append(n if n.startswith("http") else QA_IMG + n.lstrip("/"))
-    return out
-
-
-def buscar_quintoandar(http: Http, loc: Local, f: dict, max_paginas: int, pausa: float) -> list[Anuncio]:
-    site = "https://www.quintoandar.com.br"
-    headers = {"Content-Type": "application/json", "Accept": "application/json", "Origin": site, "Referer": site + "/"}
-    s_, n_, w_, e_ = loc.bbox
-    slug_cidade = f"{slug(loc.cidade)}-{loc.uf.lower()}-brasil"
-    slug_qa = f"{slug(loc.bairro or loc.nome)}-{slug_cidade}" if loc.tipo == "bairro" else slug_cidade
-    out, offset = [], 0
-    for pagina in range(max_paginas):
-        body = {
-            "context": {"mapShowing": True, "listShowing": True, "numPhotos": 12, "isSSR": False},
-            "filters": {
-                "businessContext": "RENT", "blocklist": [], "selectedHouses": [],
-                "location": {"coordinate": {"lat": loc.lat, "lng": loc.lon},
-                             "viewport": {"east": e_, "north": n_, "south": s_, "west": w_},
-                             "neighborhoods": [], "countryCode": "BR"},
-                "priceRange": [], "specialConditions": [], "excludedSpecialConditions": [],
-                "houseSpecs": {"area": {"range": {}}, "houseTypes": [], "amenities": [], "installations": [],
-                               "bathrooms": {"range": {}}, "bedrooms": {"range": {}},
-                               "parkingSpace": {"range": {}}, "suites": {"range": {}}},
-                "availability": "ANY", "occupancy": "ANY", "partnerIds": [], "categories": [],
-            },
-            "sorting": {"criteria": "RELEVANCE", "order": "DESC"},
-            "pagination": {"pageSize": 60, "offset": offset},
-            "slug": slug_qa, "fields": QA_CAMPOS,
-            "locationDescriptions": [{"description": slug_qa}], "topics": [],
-        }
-        r = http.req("POST", QA_URL, json=body, headers=headers)
-        hits_obj = (r.json().get("hits") or {})
-        hits = hits_obj.get("hits") or []
-        total = hits_obj.get("total")
-        total = total.get("value") if isinstance(total, dict) else (total or 0)
-        for h in hits:
-            a = parse_quintoandar(h.get("_source") or {}, loc)
-            if a:
-                out.append(a)
-        offset += len(hits)
-        if not hits or offset >= total:
-            break
-        time.sleep(pausa)
-    return out
-
-
-def parse_quintoandar(s: dict, loc: Local) -> Optional[Anuncio]:
-    if "casa" in norm(s.get("type")) or s.get("forRent") is False:
-        return None
-    hid = str(s.get("id") or "")
-    return Anuncio(
-        fonte="quintoandar", id=hid, bairro=s.get("neighbourhood") or s.get("regionName") or loc.nome,
-        endereco=s.get("address") or "", area=num(s.get("area")), aluguel=num(s.get("rent")),
-        condominio=num(s.get("iptuPlusCondominium")), total_informado=num(s.get("totalCost")),
-        quartos=inteiro(s.get("bedrooms")), banheiros=inteiro(s.get("bathrooms")),
-        vagas=inteiro(s.get("parkingSpaces")), titulo=s.get("type") or "",
-        link=f"https://www.quintoandar.com.br/imovel/{hid}", municipio=s.get("city") or "",
-        obs="total do QuintoAndar inclui seguro e taxa de serviço", tipo=s.get("type") or "",
-        fotos=fotos_qa(s), local_id=loc.id,
-    )
-
-
-# ----------------------------------------------------------------------------
 # OLX (JSON embutido na página de resultados)
 # ----------------------------------------------------------------------------
 OLX_BASE = "https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-rj/rio-de-janeiro-e-regiao"
@@ -633,7 +547,6 @@ def parse_olx(ad: dict, loc: Local) -> Optional[Anuncio]:
 FONTES = {
     "zap": lambda h, l, f, mp, pa: buscar_glue(h, l, f, "zap", mp, pa),
     "vivareal": lambda h, l, f, mp, pa: buscar_glue(h, l, f, "vivareal", mp, pa),
-    "quintoandar": buscar_quintoandar,
     "olx": buscar_olx,
 }
 
@@ -643,8 +556,7 @@ FONTES = {
 # ----------------------------------------------------------------------------
 def filtrar(anuncios: list[Anuncio], locais: list[Local], f: dict) -> tuple[list[Anuncio], Counter]:
     por_id = {l.id: l for l in locais}
-    # bairros que o ZAP/Viva Real devolveram para cada região: servem para validar o QuintoAndar,
-    # que busca por mapa e pode trazer imóveis de fora da região
+    # bairros que o ZAP/Viva Real devolveram para cada região
     bairros_da_regiao = defaultdict(set)
     for a in anuncios:
         l = por_id.get(a.local_id)
@@ -661,10 +573,8 @@ def filtrar(anuncios: list[Anuncio], locais: list[Local], f: dict) -> tuple[list
                 return True
             alvo = norm(loc.bairro or loc.nome)
             if loc.tipo == "bairro":
-                return bool(nb) and (alvo in nb or nb in alvo) or (a.local_id == loc.id and a.fonte != "quintoandar")
-            # região: o ZAP/Viva Real já devolvem só imóveis dela; o QuintoAndar é conferido pelos bairros
-            if a.fonte == "quintoandar":
-                return nb in bairros_da_regiao[loc.id]
+                return bool(nb) and (alvo in nb or nb in alvo) or (a.local_id == loc.id)
+            # região: o ZAP/Viva Real já devolvem só imóveis dela
             return a.local_id == loc.id or nb in bairros_da_regiao[loc.id]
 
         if not any(bate(x) for x in locais):
@@ -691,7 +601,7 @@ def filtrar(anuncios: list[Anuncio], locais: list[Local], f: dict) -> tuple[list
 
 
 def mesmo_imovel(a: Anuncio, b: Anuncio) -> bool:
-    conds = a.condominio and b.condominio and "quintoandar" not in (a.fonte, b.fonte)
+    conds = a.condominio and b.condominio
     if conds and abs(a.condominio - b.condominio) > 50:
         return False
     if a.fonte != b.fonte:

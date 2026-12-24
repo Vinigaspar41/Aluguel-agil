@@ -34,8 +34,8 @@ SITE = PASTA / "docs"
 MAX_PAGINAS = int(os.environ.get("MAX_PAGINAS", "3"))
 PAUSA = float(os.environ.get("PAUSA", "1.0"))
 CACHE_TTL = 2 * 3600
-# OLX bloqueia servidores na nuvem; ligue com FONTES=zap,vivareal,quintoandar,olx se rodar em casa
-ATIVAS = [f for f in os.environ.get("FONTES", "zap,vivareal,quintoandar").split(",") if f in P.FONTES]
+# Portais do Grupo OLX. A OLX bloqueia servidores na nuvem; ligue com FONTES=zap,vivareal,olx se rodar em casa
+ATIVAS = [f for f in os.environ.get("FONTES", "zap,vivareal").split(",") if f in P.FONTES]
 JOB_TTL = 3600
 
 _pool = ThreadPoolExecutor(max_workers=3)          # no máximo 3 consultas aos portais ao mesmo tempo

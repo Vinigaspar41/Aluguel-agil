@@ -1,7 +1,7 @@
 # Deu Lar · aluguel
 
 Encontre apartamento para alugar em **qualquer cidade do Brasil** **deslizando**, como no Tinder: os anúncios do
-**ZAP Imóveis, Viva Real, QuintoAndar e OLX** aparecem um a um, com fotos, endereço e o custo
+**ZAP Imóveis e Viva Real** aparecem um a um, com fotos, endereço e o custo
 completo do mês (aluguel + condomínio + IPTU). Curtiu? É um *match*. Depois é só marcar a visita,
 dar notas e fechar **no portal do anúncio**.
 
