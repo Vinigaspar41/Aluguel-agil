@@ -173,9 +173,9 @@ const ABAS=['inicio','itens','descobrir','visitas','recuperar','criterios','cont
 const aba=()=>{const h=location.hash.slice(1);if(h==='matches')return'visitas';return ABAS.includes(h)?h:'descobrir'};
 function contadores(){$('#n-itens').textContent=fila().length||'';$('#n-int').textContent=matches().length||'';
  document.querySelectorAll('.lado .nav,.lado .perfil').forEach(n=>{if(n.getAttribute('href')==='#'+aba())n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')})}
-// Fotos do ZAP/Viva Real vêm do redimensionador deles em 800x600 (portais.py). Na carta e nas listas usamos
-// 600x450 (menos dados no celular); nos detalhes, o tamanho grande. Se a versão menor falhar, cai na grande.
-const miniFoto=u=>String(u).replace(/^(https:\/\/resizedimgs\.[^/]+\/)crop\/800x600\//,'$1crop/600x450/');
+// Fotos do ZAP/Viva Real vêm do redimensionador deles em 800x600 (portais.py). Testado em 25/12/2026:
+// o redimensionador só aceita tamanhos fixos e recusa os menores (600x450, 400x300...), então a carta usa o mesmo tamanho.
+const miniFoto=u=>String(u);
 function fotoHTML(a,i=0,classe='',grande=false){const f=(a.fotos||[])[i];const src=f&&!grande?miniFoto(f):f;
  return f?'<img src="'+esc(src)+'"'+(src!==f?' data-g="'+esc(f)+'"':'')+' alt="" loading="lazy" referrerpolicy="no-referrer" class="'+classe+'" onerror="if(this.dataset.g){const g=this.dataset.g;this.removeAttribute(\'data-g\');this.src=g}else this.outerHTML=\'<div class=vazia><svg class=i><use href=#i-casa /></svg></div>\'">'
   :'<div class="vazia"><svg class="i"><use href="#i-casa"/></svg></div>'}
