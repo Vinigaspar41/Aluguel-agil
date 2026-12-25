@@ -1,0 +1,15 @@
+{
+  "name": "Deu Lar · aluguel",
+  "short_name": "Deu Lar",
+  "description": "Os aluguéis do ZAP Imóveis, Viva Real e OLX num só lugar. Deslize, marque os que gostou e organize suas visitas.",
+  "lang": "pt-BR",
+  "start_url": "./#descobrir",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F7FB",
+  "theme_color": "#14306B",
+  "icons": [
+    {"src": "marca/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "marca/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

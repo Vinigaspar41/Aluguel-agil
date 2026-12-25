@@ -1,0 +1,160 @@
+# Robô gratuito que mantém o Deu Lar acordado (o plano grátis do Render dorme após ~15 min sem visitas)
+# e o Supabase ativo (o plano grátis pausa o projeto após alguns dias sem uso).
+#
+# Atenção: o cron do GitHub Actions é em UTC (Brasília = UTC-3) e pode atrasar alguns minutos em horários
+# de pico. Por isso cada rodada "acordar" bate no servidor duas vezes, com 5 min de intervalo.
+# Só roda no branch padrão (main). Também dá para rodar à mão em Actions > "Manter o Deu Lar acordado".
+name: Manter o Deu Lar acordado
+
+on:
+  schedule:
+    # 06 e 07/jan, das 07h às 19h50 de Brasília (10h–22h50 UTC), a cada 10 min.
+    # Começa 1 h antes das 08h para o servidor já estar quente. (O cron não tem ano: repete todo janeiro.)
+    - cron: "*/10 10-22 6,7 1 *"
+    # ...e o último toque às 20h de Brasília (23h UTC)
+    - cron: "0 23 6,7 1 *"
+    # todo dia às 06h17 de Brasília (09h17 UTC): mantém o Supabase ativo e acorda o servidor
+    - cron: "17 9 * * *"
+    # 07/jan às 15h40 de Brasília (18h40 UTC): busca de aquecimento (enche o cache do Flamengo)
+    - cron: "40 18 7 1 *"
+  workflow_dispatch:
+    inputs:
+      tarefa:
+        description: "O que rodar"
+        type: choice
+        default: acordar-e-supabase
+        options:
+          - acordar-e-supabase
+          - acordar
+          - supabase
+          - aquecer
+
+permissions:
+  contents: read
+
+env:
+  SITE: https://aluguel-agil.onrender.com
+
+jobs:
+  acordar:
+    # todas as rodadas por cron acordam o servidor; à mão, só quando pedido
+    if: github.event_name == 'schedule' || inputs.tarefa != 'supabase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Acordar o servidor (GET /api/status)
+        run: |
+          set -u
+          bater() {
+            # até 6 tentativas; cada uma espera no máximo 90 s (o Render leva ~1 min para acordar)
+            curl -sS --fail --max-time 90 --retry 5 --retry-delay 15 --retry-all-errors \
+                 -o resposta.json -w "HTTP %{http_code} em %{time_total}s\n" "$SITE/api/status"
+            cat resposta.json; echo
+          }
+          bater
+          # nas rodadas de 10 em 10 min, bate de novo 5 min depois para cobrir atrasos do cron
+          if [ "${{ github.event.schedule }}" = "*/10 10-22 6,7 1 *" ]; then
+            sleep 300
+            bater
+          fi
+
+  supabase:
+    # só na rodada diária (ou à mão)
+    if: >-
+      github.event.schedule == '17 9 * * *' ||
+      (github.event_name == 'workflow_dispatch' && (inputs.tarefa == 'supabase' || inputs.tarefa == 'acordar-e-supabase'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/config.js
+          sparse-checkout-cone-mode: false
+      - name: Tocar no Supabase (evita a pausa por inatividade)
+        run: |
+          # URL e chave anon são públicas (ficam no site); lidas de docs/config.js para não ficarem duplicadas aqui
+          URL=$(sed -n 's/.*SUPABASE_URL: *"\([^"]*\)".*/\1/p' docs/config.js | head -n1)
+          CHAVE=$(sed -n 's/.*SUPABASE_ANON_KEY: *"\([^"]*\)".*/\1/p' docs/config.js | head -n1)
+          if [ -z "$URL" ] || [ -z "$CHAVE" ]; then
+            echo "::warning::SUPABASE_URL ou SUPABASE_ANON_KEY vazios em docs/config.js — nada a fazer"
+            exit 0
+          fi
+          CODIGO=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 60 --retry 3 --retry-delay 10 \
+                   -H "apikey: $CHAVE" -H "Authorization: Bearer $CHAVE" "$URL/rest/v1/") || true
+          # 200, 401 ou 404 do PostgREST já contam como atividade: só registramos, sem falhar
+          # (000 = nem conectou; aparece como aviso, mas também não derruba o robô)
+          if [ "${CODIGO:-000}" = "000" ]; then
+            echo "::warning::Supabase não respondeu (sem conexão)"
+          else
+            echo "::notice::Supabase respondeu HTTP $CODIGO"
+          fi
+
+  aquecer:
+    if: >-
+      github.event.schedule == '40 18 7 1 *' ||
+      (github.event_name == 'workflow_dispatch' && inputs.tarefa == 'aquecer')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Busca de aquecimento no Flamengo
+        shell: python
+        run: |
+          import json, os, sys, time, urllib.request, urllib.error
+
+          SITE = os.environ["SITE"]
+          BUSCA = {"locais": [{"tipo": "bairro", "cidade": "Rio de Janeiro", "uf": "RJ", "estado": "Rio de Janeiro",
+                               "bairro": "Flamengo", "nome": "Flamengo", "id": "flamengo"}],
+                   "max_preco": 4500, "area_min": 30}
+
+          def chamar(caminho, corpo=None, espera=90):
+              dados = json.dumps(corpo).encode() if corpo is not None else None
+              req = urllib.request.Request(SITE + caminho, data=dados, method="POST" if dados else "GET",
+                                           headers={"Content-Type": "application/json"} if dados else {})
+              with urllib.request.urlopen(req, timeout=espera) as r:
+                  return json.loads(r.read() or b"{}")
+
+          # 1) acorda o servidor (até ~6 tentativas)
+          for tentativa in range(6):
+              try:
+                  print("status:", chamar("/api/status"))
+                  break
+              except Exception as ex:
+                  print(f"status falhou ({ex}); tentando de novo em 15 s")
+                  time.sleep(15)
+          else:
+              sys.exit("servidor não respondeu")
+
+          # 2) começa a busca
+          jid = None
+          for tentativa in range(3):
+              try:
+                  jid = chamar("/api/buscar", BUSCA)["id"]
+                  break
+              except urllib.error.HTTPError as ex:
+                  print("buscar respondeu", ex.code, ex.read()[:300])
+                  time.sleep(20)
+              except Exception as ex:
+                  print("buscar falhou:", ex)
+                  time.sleep(20)
+          if not jid:
+              sys.exit("não consegui começar a busca")
+          print("busca", jid)
+
+          # 3) acompanha até sair de "rodando" (máx. 3 min, 1 pedido a cada 5 s — bem abaixo do limite por IP)
+          fim = time.time() + 180
+          d = {}
+          while time.time() < fim:
+              time.sleep(5)
+              try:
+                  d = chamar(f"/api/busca/{jid}", espera=30)
+              except Exception as ex:
+                  print("consulta falhou:", ex)
+                  continue
+              print(f"{d.get('status')}: {d.get('feitos')}/{d.get('total')} · {d.get('n')} anúncios")
+              if d.get("status") != "rodando":
+                  break
+          print(json.dumps({k: d.get(k) for k in ("status", "resumo", "erros", "n")}, ensure_ascii=False))
+          if d.get("status") == "rodando":
+              print("::warning::a busca de aquecimento ainda estava rodando após 3 min")
+          elif d.get("status") == "erro" or not d.get("n"):
+              print("::warning::a busca de aquecimento terminou sem anúncios — vale olhar o site")
