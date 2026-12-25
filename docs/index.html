@@ -121,7 +121,7 @@ main{padding:22px clamp(16px,3vw,40px) 40px;min-height:100dvh}
   <a class="nav" href="#recuperar" title="Recuperar"><svg class="i"><use href="#i-volta"/></svg><span class="t">Recuperar</span></a>
   <div class="pe">
    <div class="info-pe"><div class="estado" id="estado"><i></i><span>Ligando o buscador…</span></div>
-    <div id="fontes-txt">Imóveis do ZAP Imóveis e Viva Real. O contato e o aluguel são feitos no portal de cada anúncio.</div></div>
+    <div id="fontes-txt">Imóveis do ZAP Imóveis, Viva Real e OLX. O contato e o aluguel são feitos no portal de cada anúncio.</div></div>
    <a class="perfil" href="#conta" title="Minha conta"><span class="av" id="av">?</span><span class="t"><b id="perfil-nome">Entrar</b><small id="perfil-sub">Crie sua conta</small></span></a>
   </div>
  </nav>
@@ -403,11 +403,11 @@ function resumoCrit(c){if(!c)return'';const l=c.locais.map(i=>typeof i==='object
  return(l.length>2?l.slice(0,2).join(', ')+' +'+(l.length-2):l.join(' e '))+' · '+(c.min_preco?brl(c.min_preco)+' a '+(c.max_preco&&c.max_preco<50000?fmtN(c.max_preco):'∞'):'até '+(c.max_preco&&c.max_preco<50000?brl(c.max_preco):'qualquer valor'))+(c.area_min||c.area_max?' · '+(c.area_min&&c.area_max?c.area_min+' a '+c.area_max+' m²':c.area_min?c.area_min+'m²+':'até '+c.area_max+' m²'):'')+(c.quartos_min?' · '+c.quartos_min+'+ qto':'')}
 
 /* ================= servidor ================= */
-let online=null,job=null,tPoll=0,ATIVAS=['zap','vivareal'];
+let online=null,job=null,tPoll=0,ATIVAS=['zap','vivareal','olx'];
 function marcaEstado(){for(const el of[$('#estado'),$('#estado-m')]){el.className='estado '+(online?'ok':online===false?'':'liga');
  const s=el.querySelector('span');if(s)s.textContent=online?'Buscador ligado':online===false?'Buscador fora do ar':'Ligando o buscador…'}}
 async function acordar(){const t0=Date.now();
- while(Date.now()-t0<95000){try{const r=await fetch(API+'/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.fontes&&Object.keys(d.fontes).length){ATIVAS=Object.keys(d.fontes);if(olxExt()&&!ATIVAS.includes('olx'))ATIVAS.push('olx');textoFontes()}
+ while(Date.now()-t0<95000){try{const r=await fetch(API+'/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.fontes&&Object.keys(d.fontes).length){ATIVAS=Object.keys(d.fontes);if(!ATIVAS.includes('olx'))ATIVAS.push('olx');textoFontes()}
   online=true;marcaEstado();return true}}catch(e){}
   await new Promise(r=>setTimeout(r,4000))}
  online=false;marcaEstado();return false}
@@ -524,7 +524,7 @@ function telaDescobrir(){if(!S.criterios){location.hash='#criterios';return''}
  const f=fila();const top=f[0],seg=f[1];
  let h='<div class="desc"><div class="barra-d"><span class="resumo">'+esc(resumoCrit(S.criterios))+'</span><a class="btn min" href="#criterios"><svg class="i"><use href="#i-ajuste"/></svg>Ajustar critérios</a></div><div class="pilha" id="pilha">';
  if(!top){const rodando=job&&!job.fim&&job.status!=='erro';
-  h+='<div class="esperando"><div>'+(rodando?'<div class="luz"><svg class="i"><use href="#i-casa"/></svg></div><h2>'+(job.status==='ligando'?'Ligando o buscador…':'Procurando nos portais…')+'</h2><div>'+(job.status==='ligando'?'Pode levar até um minuto na primeira vez.':'Os imóveis aparecem aqui assim que chegam.')+'</div><div class="prog">'+ATIVAS.map(k=>[k,PORTAIS[k]||[k]]).map(([k,[n]])=>'<span class="'+(k in(job.resumo||{})?'ok':'')+'">'+n+(k in(job.resumo||{})?' · '+job.resumo[k]:'')+'</span>').join('')+'</div>'
+  h+='<div class="esperando"><div>'+(rodando?'<div class="luz"><svg class="i"><use href="#i-casa"/></svg></div><h2>'+(job.status==='ligando'?'Ligando o buscador…':'Procurando nos portais…')+'</h2><div>'+(job.status==='ligando'?'Pode levar até um minuto na primeira vez.':'Os imóveis aparecem aqui assim que chegam.')+'</div><div class="prog">'+ATIVAS.map(k=>[k,PORTAIS[k]||[k]]).map(([k,[n]])=>{if(k==='olx'){const o=job.olx;const ok=o&&o.feitos>=o.total&&!o.erro;return '<span class="'+(ok?'ok':'')+'">'+n+(!olxExt()?' · ative a extensão':ok?' · '+Object.values(S.imoveis).filter(a=>a.fonte==='olx').length:o&&o.erro?' · indisponível':'')+'</span>'}return '<span class="'+(k in(job.resumo||{})?'ok':'')+'">'+n+(k in(job.resumo||{})?' · '+job.resumo[k]:'')+'</span>'}).join('')+'</div>'
    :job&&job.status==='erro'?'<h2>Não consegui buscar agora</h2><div>O buscador pode estar fora do ar. Tente de novo em instantes.</div><p><button class="btn sol" id="de-novo">Tentar de novo</button></p>'
    :'<div class="luz"><svg class="i"><use href="#i-cor"/></svg></div><h2>Você viu tudo por aqui</h2><div>Afrouxe os critérios ou busque de novo mais tarde.</div><p class="fila-btn" style="justify-content:center"><a class="btn" href="#criterios">Ajustar critérios</a><button class="btn sol" id="de-novo">Buscar de novo</button></p>')+'</div></div>'}
  else{if(seg)h+=carta(seg,'atras');h+=carta(top,'topo')}
