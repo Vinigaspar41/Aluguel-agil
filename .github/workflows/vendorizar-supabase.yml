@@ -1,0 +1,59 @@
+# Baixa a biblioteca de contas (supabase-js 2.45.4, versão UMD) para docs/vendor/, para o site servi-la
+# a partir do próprio GitHub Pages em vez de depender de CDNs (jsdelivr/unpkg ficam só como reserva).
+#
+# O arquivo só entra no repositório se o SHA-256 bater com o valor fixado abaixo. Para trocar de versão,
+# atualize VERSAO e SHA256 juntos (e a lista de fontes em docs/app.js).
+name: Vendorizar supabase-js
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/vendorizar-supabase.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendorizar-supabase
+  cancel-in-progress: false
+
+env:
+  VERSAO: "2.45.4"
+  SHA256: "96277ec00e19df476d7396a8a2586b41ed1033dcf680f5aa79b0c556059792b8"
+  DESTINO: docs/vendor/supabase.min.js
+
+jobs:
+  vendorizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar e conferir o SHA-256
+        run: |
+          set -euo pipefail
+          URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${VERSAO}/dist/umd/supabase.min.js"
+          curl -sS --fail --location --retry 3 --retry-delay 5 --max-time 60 -o /tmp/supabase.min.js "$URL"
+          OBTIDO=$(sha256sum /tmp/supabase.min.js | cut -d' ' -f1)
+          echo "tamanho: $(wc -c < /tmp/supabase.min.js) bytes · sha256: $OBTIDO"
+          if [ "$OBTIDO" != "$SHA256" ]; then
+            echo "::error::SHA-256 diferente do esperado ($SHA256). Nada foi gravado."
+            exit 1
+          fi
+          mkdir -p "$(dirname "$DESTINO")"
+          cp /tmp/supabase.min.js "$DESTINO"
+
+      - name: Commit e push (só se o arquivo mudou)
+        run: |
+          set -euo pipefail
+          git add "$DESTINO"
+          if git diff --cached --quiet; then
+            echo "::notice::$DESTINO já está atualizado; nada a fazer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Biblioteca de contas servida pelo próprio site (supabase-js ${VERSAO})"
+          git push origin HEAD:main

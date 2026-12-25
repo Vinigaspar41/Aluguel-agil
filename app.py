@@ -10,6 +10,7 @@ Rotas:
   GET  /api/status            saúde do servidor + catálogo de locais
   POST /api/buscar            começa uma busca e devolve {id}
   GET  /api/busca/<id>        andamento e anúncios encontrados até agora
+                              (?desde=N: só o que chegou depois dos N primeiros; ver _resposta_busca)
   GET  /api/diagnostico       testa cada portal (só com ?chave= igual a DIAG_CHAVE; sem ela, 404)
 
 Proteções: CORS só para as origens do site, limite de pedidos por IP e validação do POST.
@@ -235,8 +236,44 @@ def _rodar_job_seguro(job: dict, locais: list, filtros: dict, fontes: list):
             finais = P.deduplicar([P.Anuncio(**{**a.__dict__, "outras_fontes": []}) for a in ok])
             finais.sort(key=lambda a: (a.total or 9e9))
             job["anuncios"] = [a.para_dict() for a in finais]
+            _registrar(job, job["anuncios"])
             job["descartes"] = dict(desc)
         time.sleep(0.3)
+
+
+def _registrar(job: dict, anuncios: list) -> None:
+    """Acrescenta ao registro da busca (job["registro"], só cresce) os anúncios novos ou que mudaram.
+
+    A lista final é reordenada e re-deduplicada a cada portal que termina, então não dá para cortar
+    job["anuncios"] por posição. O registro guarda a ordem de chegada: quem já recebeu N itens pede
+    ?desde=N e recebe só o resto. Um anúncio que mudou (ex.: ganhou "também no ZAP") entra de novo
+    no fim, e o site atualiza a cópia que já tinha.
+    """
+    enviados = job.setdefault("_enviados", {})
+    for a in anuncios:
+        if enviados.get(a["id"]) != a:
+            enviados[a["id"]] = a
+            job["registro"].append(a)
+
+
+def _resposta_busca(job: dict, consulta: str) -> dict:
+    """Corpo do GET /api/busca/<id>.
+
+    Sem ?desde: a lista final inteira, como sempre foi (o robô de aquecimento usa assim).
+    Com ?desde=N: só registro[N:]. Em ambos, n e n_total = total de anúncios únicos da busca e
+    registro = tamanho do registro (o próximo desde).
+    """
+    base = {k: job[k] for k in ("status", "feitos", "total", "resumo", "erros", "descartes")}
+    final = job["anuncios"]
+    registro = job["registro"]
+    tam = len(registro)
+    bruto = (parse_qs(consulta).get("desde") or [""])[0]
+    if bruto.isdigit():
+        desde = min(int(bruto), tam)
+        anuncios = registro[desde:tam]
+    else:
+        desde, anuncios = None, final
+    return base | {"anuncios": anuncios, "n": len(final), "n_total": len(final), "registro": tam, "desde": desde}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -334,15 +371,7 @@ class Handler(SimpleHTTPRequestHandler):
             job = _jobs.get(caminho.rsplit("/", 1)[-1])
             if not job:
                 return self._json(404, {"erro": "busca não encontrada (o servidor pode ter reiniciado)"})
-            desde = 0
-            if "?" in self.path and "desde=" in self.path:
-                try:
-                    desde = int(self.path.split("desde=")[1].split("&")[0])
-                except ValueError:
-                    desde = 0
-            return self._json(200, {k: job[k] for k in ("status", "feitos", "total", "resumo", "erros",
-                                                        "descartes")} | {"anuncios": job["anuncios"],
-                                                                         "n": len(job["anuncios"]), "desde": desde})
+            return self._json(200, _resposta_busca(job, urlsplit(self.path).query))
         if caminho == "/api/diagnostico":
             segredo = os.environ.get("DIAG_CHAVE") or ""
             chave = (parse_qs(urlsplit(self.path).query).get("chave") or [""])[0]
@@ -383,7 +412,7 @@ class Handler(SimpleHTTPRequestHandler):
         _limpar_antigos()
         jid = uuid.uuid4().hex[:12]
         _jobs[jid] = {"criado": time.time(), "status": "rodando", "feitos": 0, "total": len(locais) * len(fontes),
-                      "resumo": {}, "erros": [], "descartes": {}, "anuncios": []}
+                      "resumo": {}, "erros": [], "descartes": {}, "anuncios": [], "registro": []}
         threading.Thread(target=_rodar_job, args=(jid, locais, filtros, fontes), daemon=True).start()
         return self._json(200, {"id": jid})
 

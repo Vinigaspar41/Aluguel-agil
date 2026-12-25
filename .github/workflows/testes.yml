@@ -1,0 +1,46 @@
+# Roda os testes automáticos a cada push e pull request.
+#   testes/teste_servidor.py: API (CORS, limites, validação, buscas, ?desde=)
+#   testes/teste_site.py:     site no Chromium com portais e OLX falsos
+# Cada script sai com código 1 se algum check falhar, e aí o job falha.
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Teste do servidor
+        run: python testes/teste_servidor.py
+
+      - name: Teste do site (Playwright)
+        if: success() || failure()
+        run: python testes/teste_site.py
+
+      - name: Guardar capturas de tela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-de-tela
+          path: /tmp/deular-testes/
+          if-no-files-found: ignore
+          retention-days: 7
